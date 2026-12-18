@@ -2,6 +2,7 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const types = {
+  'ueber.html':'text/html; charset=utf-8', 'ueber.css':'text/css',
   'robots.txt':'text/plain; charset=utf-8', 'sitemap.xml':'application/xml',
   'wasserfall.png':'image/png',
   'index.html':'text/html; charset=utf-8', 'style.css':'text/css',

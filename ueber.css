@@ -1,0 +1,44 @@
+@font-face {
+  font-family: Cormorant;
+  src: url("cormorant-garamond-latin-300-normal.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+body { margin: 0; background: #101410; color: #d8d9cf; font: 1.075rem/1.75 system-ui, sans-serif }
+header {
+  padding: 1.6rem 7vw clamp(3rem, 7vw, 8rem);
+  background: linear-gradient(0deg,#101410,transparent 36%),
+    linear-gradient(90deg,#090e0cf5, #0d140fbe 36%, transparent 68%),
+    url("wasserfall.webp") 50% 56% / cover;
+}
+h1,h2 { color: #fff3da; font: 300 clamp(2.15rem,4vw,3rem)/1.08 Cormorant, Georgia, serif; text-wrap: balance }
+h1 { margin: clamp(5rem,10vw,11rem) 0 1rem; font-size: clamp(3rem,6.6vw,7.5rem) }
+header p { max-width: min(39vw,31rem); font: italic 1.2rem/1.6 Georgia,serif; color: #fff3da; margin: 0 }
+article,footer { width: min(86%, 42rem); margin: auto }
+h2 { margin: 3.2rem 0 1.25rem }
+article h2:first-child { margin-top: 1.5rem }
+strong,li::marker { color: #ebcf9f; font-weight: 500 }
+ol { padding-left: 1.5rem }
+li { padding-left: .5rem; margin-bottom: 1rem }
+a { color: #ebcf9f; text-underline-offset: .25em }
+.back,footer a { display: inline-block; font-size: .95rem; padding: .6rem 0; text-decoration: none }
+.action { display: inline-block; margin: 1rem 0; padding: .65rem 1.55rem; border: 1px solid #ebcf9f88; border-radius: 2rem; text-decoration: none }
+.action b { margin-left: .75rem }
+details { border-bottom: 1px solid #ebcf9f35 }
+summary { cursor: pointer; color: #fff3da; padding: 1rem 0 }
+summary::marker { color: #ebcf9f; font-size: .8em }
+details p { margin-top: 0 }
+a:hover,summary:hover { color: white; text-decoration: underline }
+:focus-visible { outline: 2px solid #ebcf9f; outline-offset: 4px }
+footer { text-align: center; padding: 3rem 0 }
+@media(max-width: 760px) {
+  header {
+    padding-top: 1rem; padding-bottom: 1rem;
+    background: linear-gradient(#10141099, transparent 22%, transparent 49%, #101410 98%) top / 100% 72vw no-repeat,
+      url("wasserfall.webp") 62% top / auto 72vw no-repeat;
+  }
+  .back { background: #101410bf; padding: .4rem .8rem; border-radius: 2rem }
+  h1 { margin-top: 49vw; font-size: clamp(2.6rem,11vw,4.2rem) }
+  header p { max-width: 32rem; font-size: 1.1rem }
+  body { font-size: 1rem }
+}
