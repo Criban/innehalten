@@ -66,7 +66,7 @@
 <body>
 <main id="welcome" aria-label="Innehalten">
   <svg aria-hidden="true" viewBox="0 0 108 68" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-    <path d="M24 39a30 30 0 0 1 60 0M4 39h100M20 50h68M40 61h28"/>
+    <path id="sunrise" d="M24 39a30 30 0 0 1 60 0M4 39h100M20 50h68M40 61h28"/>
   </svg>
   <h1>Innehalten</h1>
   <p>Die Welt kann warten.</p>
@@ -85,6 +85,7 @@
 </p>
 
 <div id="controls">
+<button id="finish" aria-label="Meditation beenden"><span>Meditation </span>beenden</button>
 <button hidden id="fullscreen" aria-label="Vollbild" aria-pressed="false" title="Vollbild">
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
@@ -107,5 +108,35 @@
 <text id="elapsed" x="22" y="22.5" text-anchor="middle" dominant-baseline="middle" fill="#fff9e9" stroke="none" style="font:500 9px system-ui;font-variant-numeric:tabular-nums;paint-order:stroke;text-shadow:0 1px 3px #000">00:00</text>
 </svg>
 </div>
+<section id="closing" hidden aria-labelledby="thanks">
+  <svg aria-hidden="true" viewBox="0 0 108 68" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+    <use href="#sunrise"/>
+  </svg>
+  <h2 tabindex="-1" id="thanks">Danke, dass du dir Zeit für dich genommen hast.</h2>
+  <p id="duration"></p>
+  <p id="parting"></p>
+  <div class="closing-actions">
+    <button id="restart">Zurück zum Anfang</button>
+    <button id="open-share" aria-haspopup="dialog">Teilen</button>
+  </div>
+</section>
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <form method="dialog"><button aria-label="Schließen" autofocus>×</button></form>
+  <div class="card-preview"><img id="share-preview" alt="Vorschau der Meditationskarte">
+    <span class="card-loader" role="status">Bild wird erstellt …</span>
+  </div>
+  <div class="share-options">
+    <h2 id="share-title">Deinen Moment teilen</h2>
+    <fieldset>
+      <legend>Bildformat</legend>
+      <label><input type="radio" name="format" value="1920" checked> Story · 9:16</label>
+      <label><input type="radio" name="format" value="1350"> Beitrag · 4:5</label>
+    </fieldset>
+    <label class="include-time"><input type="checkbox" id="include-time"> Meditationsdauer zeigen</label>
+    <button id="send-card" hidden>Bild teilen</button>
+    <a id="save-card" download="innehalten.jpg">Bild speichern</a>
+    <p id="share-status" role="status"></p>
+  </div>
+</dialog>
 </body>
 </html>

@@ -137,10 +137,16 @@ function refreshScene(){
 }
 function begin(){
  document.body.classList.add('ready')
- new ResizeObserver(fitScene).observe(landscape)
- portrait.addEventListener('change',fitScene)
- reducedMotion.addEventListener('change',refreshScene)
- document.addEventListener('visibilitychange',refreshScene)
+ const observer=new ResizeObserver(fitScene)
+ observer.observe(landscape)
+ const signal=session.signal
+ signal.addEventListener('abort',()=>{
+  observer.disconnect()
+  cancelAnimationFrame(frameId)
+ })
+ portrait.addEventListener('change',fitScene,{signal})
+ reducedMotion.addEventListener('change',refreshScene,{signal})
+ document.addEventListener('visibilitychange',refreshScene,{signal})
  refreshScene()
 }
 
@@ -269,7 +275,10 @@ function ambience(){
  band(6.8,1200,4800,.008,.68,.026,.96)
 }
 function setup(){
+ const signal=session.signal
  ac=new AudioContext()
+ harmony=0
+ lastKey=62
  master=ac.createGain();const fadeIn=ac.createGain()
  const startTime=ac.currentTime
  fadeIn.gain.setValueAtTime(0,startTime)
@@ -278,32 +287,35 @@ function setup(){
    fadeIn.gain.linearRampToValueAtTime(progress*progress*(3-2*progress),startTime+i/10)
  }
  master.gain.value=.45
- master.connect(fadeIn).connect(ac.destination)
+ output=ac.createGain()
+ master.connect(fadeIn).connect(output).connect(ac.destination)
  ambience()
  nextBird=ac.currentTime+range(21,38)
  nextBar=ac.currentTime+.03
  let muted=false
  function updateAudio(){
+   if(ending||signal.aborted)return
    playing=!muted && ac.state==='running'
    syncSound()
    sound.classList.toggle('prompt',!playing&&!muted)
    if(playing)schedule()
  }
  function resumeAudio(){
-   if(muted||document.hidden||ac.state==='closed')return
+   if(ending||signal.aborted||muted||document.hidden||ac.state==='closed')return
    if(ac.state==='running'){updateAudio();return}
    ac.resume().then(updateAudio,updateAudio)
  }
  ac.onstatechange=updateAudio
  updateAudio()
  resumeAudio()
- setInterval(schedule,1500)
+ const scheduler=setInterval(schedule,1500)
+ signal.addEventListener('abort',()=>clearInterval(scheduler))
  sound.onclick=()=>{
    if(playing){
      muted=true
      master.gain.setTargetAtTime(0,ac.currentTime,.07)
      updateAudio()
-     setTimeout(()=>{if(muted)ac.suspend()},450)
+     setTimeout(()=>{if(muted&&!signal.aborted)ac.suspend()},450)
    }else{
      muted=false
      master.gain.setTargetAtTime(.45,ac.currentTime,.32)
@@ -316,11 +328,11 @@ function setup(){
    resumeAudio()
  }
  for(const type of ['pointerdown','pointerup','click','keydown','touchend']){
-   document.addEventListener(type,unlock,{capture:true,passive:true})
+   document.addEventListener(type,unlock,{capture:true,passive:true,signal})
  }
- document.addEventListener('visibilitychange',resumeAudio)
- window.addEventListener('pageshow',resumeAudio)
- window.addEventListener('focus',resumeAudio)
+ document.addEventListener('visibilitychange',resumeAudio,{signal})
+ window.addEventListener('pageshow',resumeAudio,{signal})
+ window.addEventListener('focus',resumeAudio,{signal})
 }
 const controls=document.getElementById('controls')
 const fullscreen=document.getElementById('fullscreen')
@@ -328,7 +340,7 @@ const root=document.documentElement
 const standalone=matchMedia('(display-mode: standalone)')
 let hideTimer
 function revealControls(event){
- if(!document.body.classList.contains('ready'))return
+ if(ending||!document.body.classList.contains('ready'))return
  if(event?.type==='pointermove'&&event.pointerType==='touch')return
  controls.classList.add('visible')
  clearTimeout(hideTimer)
@@ -359,13 +371,13 @@ syncFullscreen()
 
 let wakeLock,requestPending=false
 async function keepAwake(){
- if(!navigator.wakeLock||wakeLock||requestPending||document.hidden||!launch.disabled)return
+ if(ending||!navigator.wakeLock||wakeLock||requestPending||document.hidden||!launch.disabled)return
  requestPending=true
  try{
   const lock=await navigator.wakeLock.request('screen')
   wakeLock=lock
   lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null},{once:true})
-  if(document.hidden)releaseScreen()
+  if(document.hidden||ending||!launch.disabled)releaseScreen()
  }catch{
   // Energy saving mode and browser settings may prevent a screen lock.
  }finally{requestPending=false}
@@ -383,12 +395,26 @@ if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker' in navig
   navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline-Modus nicht verfügbar',error))
  })
 }
+let session,startedAt,output,ending=false
+const welcome=document.getElementById('welcome')
+const scene=document.getElementById('scene')
+const closing=document.getElementById('closing')
+const parting=document.getElementById('parting')
+const messages=[
+ 'Nimm ein Stück dieser Ruhe mit in deinen Tag.',
+ 'Auch eine kleine Pause ist wertvoll.',
+ 'Lass dir noch einen Atemzug Zeit, bevor du weitergehst.',
+ 'Du hast dir selbst einen Moment Ruhe geschenkt.',
+ 'Spür noch kurz nach, wie es dir gerade geht.'
+]
 const launch=document.getElementById('launch')
 launch.onclick=()=>{
+ session=new AbortController()
  launch.disabled=true
  keepAwake()
-const startedAt=Date.now()
+ startedAt=Date.now()
  function updateElapsed(){
+   if(ending)return
    const seconds=Math.max(0,Math.floor((Date.now()-startedAt)/1000))
    const pad=n=>String(n).padStart(2,'0')
    const time=pad(Math.floor(seconds/60))+':'+pad(seconds%60)
@@ -398,9 +424,9 @@ const startedAt=Date.now()
    document.getElementById('cycle').setAttribute('aria-label','Vergangene Zeit in Minuten und Sekunden: '+time)
  }
  updateElapsed()
- setInterval(updateElapsed,1000)
- document.addEventListener('visibilitychange',updateElapsed)
- const welcome=document.getElementById('welcome')
+ const clock=setInterval(updateElapsed,1000)
+ session.signal.addEventListener('abort',()=>clearInterval(clock))
+ document.addEventListener('visibilitychange',updateElapsed,{signal:session.signal})
  welcome.inert=true
  welcome.classList.add('leaving')
  setTimeout(()=>welcome.hidden=true,1000)
@@ -410,5 +436,223 @@ const startedAt=Date.now()
  }else sound.hidden=true
  if(photo.complete)begin()
  else photo.addEventListener('load',begin,{once:true})
+}
+
+
+function formatDuration(seconds){
+ const minutes=Math.floor(seconds/60)
+ const rest=seconds%60
+ const parts=[]
+ if(minutes)parts.push(minutes===1?'1 Minute':minutes+' Minuten')
+ if(rest||!minutes)parts.push(rest===1?'1 Sekunde':rest+' Sekunden')
+ return parts.join(' · ')
+}
+
+document.getElementById('finish').onclick=()=>{
+ if(ending||!session)return
+ ending=true
+ const seconds=Math.max(0,Math.floor((Date.now()-startedAt)/1000))
+ document.getElementById('duration').textContent=formatDuration(seconds)
+ parting.textContent=choose(messages.filter(text=>text!==parting.textContent))
+ scene.inert=true
+ controls.classList.remove('visible')
+ clearTimeout(hideTimer)
+ releaseScreen()
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+  Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).catch(()=>{})
+ }
+ // Start at the current opacity even if the opening fade is still running.
+ const fade=scene.animate([{opacity:getComputedStyle(scene).opacity},{opacity:0}],
+  {duration:5000,easing:'ease-in-out',fill:'forwards'})
+ if(output&&ac.state==='running'){
+  output.gain.setValueAtTime(1,ac.currentTime)
+  output.gain.linearRampToValueAtTime(0,ac.currentTime+5)
+ }
+ setTimeout(()=>{
+  session.abort()
+  session=null
+  if(ac){
+   ac.onstatechange=null
+   ac.close().catch(()=>{})
+   ac=null
+  }
+  output=null
+  master=null
+  playing=false
+  sound.onclick=null
+  sound.classList.remove('prompt')
+  syncSound()
+  document.body.classList.remove('ready')
+  fade.cancel()
+  closing.hidden=false
+  document.getElementById('thanks').focus({preventScroll:true})
+ },5000)
+}
+
+document.getElementById('restart').onclick=()=>{
+ resetCards()
+ closing.hidden=true
+ scene.inert=false
+ launch.disabled=false
+ ending=false
+ welcome.classList.remove('leaving')
+ welcome.hidden=false
+ welcome.inert=false
+ launch.focus({preventScroll:true})
+}
+
+// Prepare the image before the share tap so the native picker keeps user activation.
+const shareDialog=document.getElementById('share-dialog')
+let previewCard=document.getElementById('share-preview')
+const saveCard=document.getElementById('save-card')
+const sendCard=document.getElementById('send-card')
+const shareStatus=document.getElementById('share-status')
+const includeTime=document.getElementById('include-time')
+const cardPreview=previewCard.parentElement
+const placeholder=previewCard
+const cards=new Map()
+let generation=0,cardFile=null
+
+function clearCard(){
+ generation++
+ cardFile=null
+ sendCard.hidden=true
+ saveCard.removeAttribute('href')
+ cardPreview.setAttribute('aria-busy','false')
+ if(previewCard!==placeholder)previewCard.replaceWith(placeholder)
+ previewCard=placeholder
+}
+
+function resetCards(){
+ clearCard()
+ for(const entry of cards.values()){
+  if(entry.url)URL.revokeObjectURL(entry.url)
+ }
+ cards.clear()
+}
+
+function paintCard(height,withTime){
+ const canvas=document.createElement('canvas')
+ canvas.width=1080
+ canvas.height=height
+ const g=canvas.getContext('2d')
+ const story=height===1920
+ const base=story?1260:930
+ const sky=story?1300:960
+ const scale=Math.max(1080/photo.naturalWidth,sky/photo.naturalHeight)
+ const width=scale*photo.naturalWidth
+ // Keep the focus of the current landscape in the portrait crop.
+ const x=Math.max(1080-width,Math.min(0,540-width*.627))
+ g.fillStyle='#10130f'
+ g.fillRect(0,0,1080,height)
+ g.drawImage(photo,x,0,width,scale*photo.naturalHeight)
+ const shade=g.createLinearGradient(0,sky*.57,0,sky)
+ shade.addColorStop(0,'rgba(16,19,15,0)')
+ shade.addColorStop(.64,'rgba(16,19,15,.72)')
+ shade.addColorStop(1,'#10130f')
+ g.fillStyle=shade
+ g.fillRect(0,0,1080,sky)
+ g.save()
+ g.translate(540-81,base-149)
+ g.scale(1.5,1.5)
+ g.lineWidth=2.4
+ g.strokeStyle='#f0cb90'
+ g.lineCap='round'
+ g.stroke(new Path2D(document.getElementById('sunrise').getAttribute('d')))
+ g.restore()
+ g.textAlign='center'
+ g.fillStyle='#fff2da'
+ g.font='300 100px Cormorant, Georgia, serif'
+ g.fillText('Ein Moment für mich.',540,base+64,940)
+ if(withTime){
+  g.fillStyle='#ebcc9d'
+  g.font='40px system-ui, sans-serif'
+  g.fillText(document.getElementById('duration').textContent,540,base+151,930)
+ }
+ const y=base+(withTime?278:204)
+ g.fillStyle='#f5dfb9'
+ g.font='42px Georgia, serif'
+ g.fillText('innehalten.jetzt',540,y)
+ return canvas
+}
+
+// One entry per format and duration choice, including work already in progress.
+async function buildCard(entry,height,withTime){
+ // Give the browser a frame to show the loader before drawing the large canvas.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+ await document.fonts.load('300 100px Cormorant').catch(()=>{})
+ if(cards.get(entry.key)!==entry)return
+ const canvas=paintCard(height,withTime)
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.93))
+ if(cards.get(entry.key)!==entry)return
+ if(!blob)throw Error('JPEG')
+ entry.url=URL.createObjectURL(blob)
+ const image=placeholder.cloneNode(false)
+ image.src=entry.url
+ await image.decode()
+ entry.image=image
+ entry.blob=blob
+}
+
+async function prepareCard(){
+ const current=++generation
+ const height=Number(shareDialog.querySelector(':checked[name="format"]').value)
+ const withTime=includeTime.checked
+ const key=height+'-'+withTime
+ let entry=cards.get(key)
+ if(!entry){
+  entry={key}
+  cards.set(key,entry)
+  entry.ready=buildCard(entry,height,withTime).catch(error=>{
+   if(cards.get(key)===entry){
+    cards.delete(key)
+    if(entry.url)URL.revokeObjectURL(entry.url)
+   }
+   throw error
+  })
+ }
+ try{
+  if(!entry.image){
+   cardPreview.setAttribute('aria-busy','true')
+   cardFile=null
+   sendCard.disabled=true
+   saveCard.removeAttribute('href')
+   if(previewCard===placeholder)shareStatus.textContent='Bild wird vorbereitet …'
+   await entry.ready
+  }
+  if(current!==generation)return
+  if(previewCard!==entry.image)previewCard.replaceWith(entry.image)
+  previewCard=entry.image
+  saveCard.href=entry.url
+  saveCard.download=height===1920?'innehalten-story.jpg':'innehalten-beitrag.jpg'
+  if(navigator.share&&navigator.canShare&&window.File){
+   cardFile=new File([entry.blob],saveCard.download,{type:entry.blob.type})
+   sendCard.hidden=!navigator.canShare({files:[cardFile]})
+  }
+  sendCard.disabled=false
+  shareStatus.textContent=sendCard.hidden?'Speichere das Bild und wähle es in Instagram oder einer anderen App aus.':'Du wählst die App im Teilen-Menü aus.'
+ }catch{
+  if(current===generation)shareStatus.textContent='Das Bild konnte nicht erstellt werden. Öffne die lokale Vorschau oder innehalten.jetzt im Browser.'
+ }finally{
+  if(current===generation)cardPreview.setAttribute('aria-busy','false')
+ }
+}
+document.getElementById('open-share').onclick=()=>{
+ includeTime.checked=false
+ shareDialog.showModal()
+ prepareCard()
+}
+shareDialog.addEventListener('change',prepareCard)
+shareDialog.addEventListener('close',clearCard)
+sendCard.onclick=async()=>{
+ if(!cardFile)return
+ const current=generation
+ try{
+  await navigator.share({files:[cardFile]})
+ }catch(error){
+  if(current===generation&&error.name!=='AbortError'){
+   shareStatus.textContent='Direktes Teilen ist hier nicht möglich. Speichere das Bild und öffne es in deiner App.'
+  }
+ }
 }
 
