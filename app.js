@@ -253,7 +253,10 @@ const startedAt=Date.now()
  updateElapsed()
  setInterval(updateElapsed,1000)
  document.addEventListener('visibilitychange',updateElapsed)
- launch.hidden=true
+ const welcome=document.getElementById('welcome')
+ welcome.inert=true
+ welcome.classList.add('leaving')
+ setTimeout(()=>welcome.hidden=true,1000)
  sound.hidden=false
  if(window.AudioContext){
    try{setup()}catch{sound.hidden=true}

@@ -45,8 +45,8 @@ h1:before{background:linear-gradient(0deg,#091810df,transparent 55%)}
 [hidden]{display:none!important}
 #scene{opacity:0}
 body:not(.ready) #scene{visibility:hidden}
-#launch{position:fixed;inset:0;margin:auto;width:155px;height:63px;font:normal 27px Georgia,serif;letter-spacing:.04em;border:1px solid #fff9e963;border-radius:40px;color:#fff9e9;background:black;cursor:pointer;transition:background .5s,border-color .5s}
-#launch:hover,#launch:focus-visible{background:#fff9e913;border-color:ivory}
+
+
 
 
 #sound{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:20px;display:grid;place-items:center;background:#14241e85;border:1px solid #fff6;color:#fff9e9;width:44px;height:44px;border-radius:50%;cursor:pointer}
@@ -78,3 +78,30 @@ body:not(.ready) #scene{visibility:hidden}
 to{stroke-dashoffset:0}
 }
 
+@font-face {
+ font-family:Cormorant;
+ src:url("cormorant-garamond-latin-300-normal.woff2") format("woff2");
+ font-weight:300;
+ font-display:swap;
+}
+#welcome {
+ position:fixed;inset:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ background:radial-gradient(ellipse 52% 62% at 50% 46%,#241f16 0%,#141510 42%,#080a09 100%);
+ color:#fff2da;font:300 clamp(54px,min(13.5vw,16vh),118px)/1.1 Cormorant,Georgia,serif;
+ transition:opacity .94s ease-in-out;
+}
+#welcome.leaving{opacity:0;pointer-events:none}
+#welcome svg{width:clamp(62px,11vh,96px);color:#e8c38b;margin-bottom:clamp(10px,3vh,32px);animation:appear 1.4s both}
+#welcome div{animation:appear 1.8s .18s both}
+#welcome p{font:italic clamp(16px,2.4vh,23px)/1.4 Georgia,serif;color:#d9c7aa;margin:1.6vh 0 0;animation:appear 1.8s .85s both}
+#launch{
+ margin-top:clamp(26px,8vh,84px);padding:0 2.4em;height:clamp(46px,7vh,60px);
+ border:1px solid #e8c38b88;border-radius:50px;
+ font:normal 20px Georgia,serif;letter-spacing:.08em;
+ color:inherit;background:transparent;cursor:pointer;transition:background .5s;
+ animation:pulse 6s ease-in-out infinite;
+}
+#launch:hover,#launch:focus-visible{background:#ffdfaa15;outline:1px solid #ffdfaa;outline-offset:4px}
+@keyframes pulse{50%{box-shadow:0 0 28px #ffcf8217;border-color:#e8c38bda}}
+@media(prefers-reduced-motion:reduce){#welcome>*{animation:none}}
