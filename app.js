@@ -112,67 +112,129 @@ function begin(){
 ;
 
 const sound=document.getElementById('sound')
-const chords=[[38,45,54,64],[33,45,52,59],[35,42,50,57],[31,43,50,59],[38,45,52,66],[35,42,54,62],[31,43,50,57],[33,45,52,62]]
-const tune=[[69,76],[73,69],[66,64],[71,69],[76,78],[73,69],[71,66],[64,61]]
-let ac,master,nextBar,bar=0,playing=false
-function note(n,t,attack,length,volume,cents=0){
- const o=ac.createOscillator(),g=ac.createGain()
- o.frequency.value=440*2**((n-69+cents/100)/12)
- g.gain.setValueAtTime(0,t)
- g.gain.linearRampToValueAtTime(volume,t+attack)
- g.gain.exponentialRampToValueAtTime(.00001,t+length)
- o.connect(g).connect(master);o.start(t);o.stop(t+length+.05)
+// A shared D-major pentatonic palette keeps long decays consonant across changes.
+const harmonies=[
+ [38,45,54,64], [35,42,50,57], [31,43,50,59],
+ [33,45,52,62], [40,47,55,62], [42,49,57,64]
+]
+const paths=[[1,2,3,5],[0,2,4,5],[0,3,4],[0,1,2],[0,2,3],[0,1,2]]
+const keys=[57,59,62,64,66,69,71,74]
+const range=(min,max)=>min+Math.random()*(max-min)
+const choose=items=>items[Math.floor(Math.random()*items.length)]
+const pitch=midi=>440*2**((midi-69)/12)
+let ac,master,nextBar,playing=false,harmony=0,lastKey=62,nextBird=0
+
+function panAt(position){
+ const pan=ac.createStereoPanner()
+ pan.pan.value=position
+ pan.connect(master)
+ return pan
+}
+function partial(out,hz,t,level,attack,hold,release){
+ const wave=ac.createOscillator(),env=ac.createGain()
+ wave.frequency.value=hz
+ const peak=t+attack,end=peak+hold+release
+ env.gain.setValueAtTime(0,t)
+ env.gain.linearRampToValueAtTime(level,peak)
+ env.gain.linearRampToValueAtTime(level*.76,peak+hold)
+ env.gain.exponentialRampToValueAtTime(.00001,end)
+ env.gain.linearRampToValueAtTime(0,end+.04)
+ wave.connect(env).connect(out)
+ wave.start(t);wave.stop(end+.05)
+}
+function piano(key,t,position){
+ const hz=pitch(key),level=range(.036,.054),out=panAt(position)
+ // Slightly stretched overtones fade before the fundamental.
+ for(const [ratio,strength,decay] of [[1,1,10],[2.001,.32,5],[3.005,.12,3],[4.011,.046,1.4],[5.024,.018,.8]]){
+  partial(out,hz*ratio,t,level*strength,.026,.065,decay)
+ }
+ partial(out,hz*1.0016,t+.009,level*.27,.045,.12,7)
+ partial(panAt(-position),hz,t+.33,level*.12,.2,.1,8)
+}
+function birds(t){
+ const side=choose([-1,1])*range(.38,.72),out=panAt(side)
+ const base=range(1400,2060)
+ for(let i=0,count=choose([2,3,3,4]);i<count;i++){
+  const start=t+i*.34+range(0,.05),length=range(.13,.25)
+  const hz=base*range(.92,1.1),voice=ac.createOscillator(),env=ac.createGain()
+  voice.frequency.setValueAtTime(hz,start)
+  voice.frequency.exponentialRampToValueAtTime(hz*range(1.09,1.25),start+length*.36)
+  voice.frequency.exponentialRampToValueAtTime(hz*range(.82,1.02),start+length)
+  env.gain.setValueAtTime(0,start)
+  env.gain.linearRampToValueAtTime(range(.002,.004),start+.045)
+  env.gain.linearRampToValueAtTime(0,start+length)
+  voice.connect(env).connect(out)
+  voice.start(start);voice.stop(start+length+.01)
+ }
+}
+function composeUntil(limit){
+ while(nextBar<limit){
+  const t=nextBar,duration=range(9,14),chord=harmonies[harmony]
+  chord.forEach((key,i)=>{
+   const hz=pitch(key),level=[.052,.038,.033,.024][i]
+   const attack=t<1?1.8:range(3.1,4.6)
+   const start=t+i*.17
+   for(const direction of [-1,1]){
+    const pan=panAt(direction*(.08+i*.105))
+    partial(pan,hz*(1+direction*.00085),start,level*.62,attack,duration-attack-1,15)
+   }
+   partial(master,hz*2,start,level*.08,attack+.3,duration-attack-1,12)
+  })
+  const count=t<1?2:choose([0,1,1,2,2,3])
+  let at=t+range(1.7,3.8)
+  const position=range(-.28,.28)
+  for(let i=0;i<count;i++){
+   const choices=keys.filter(k=>k!==lastKey&&Math.abs(k-lastKey)<=7)
+   const related=choices.filter(k=>chord.some(n=>n%12===k%12))
+   lastKey=choose(related.length&&i===0?related:choices)
+   piano(lastKey,at,position+(lastKey-64)*.012)
+   at+=range(1.55,3.3)
+  }
+  harmony=choose(paths[harmony])
+  nextBar+=duration
+ }
+ while(nextBird<limit){
+  birds(nextBird)
+  nextBird+=range(39,93)
+ }
 }
 function schedule(){
  if(!ac||ac.state!=='running')return
- nextBar=Math.max(nextBar,ac.currentTime+.03)
- while(nextBar<ac.currentTime+12){
- const i=bar%8,t=nextBar
- chords[i].forEach((n,j)=>{
- note(n,t+j*(bar===0 ? .025 : .22),bar===0 ? .12 : 3.8,20,.075)
- note(n,t+j*.22,4.2,19,.035,4)
- })
- tune[i].forEach((n,j)=>{
- const s=t+2.4+j*3.1
- note(n,s,.18,8,.042);note(n+12,s,.09,3,.008);note(n,s+.72,.3,7,.011,-4)
- })
- bar++;nextBar+=8
- }
+ const now=ac.currentTime
+ nextBar=Math.max(nextBar,now+.03)
+ if(nextBird<now)nextBird=now+range(18,36)
+ composeUntil(now+35)
 }
 function syncSound(){
  sound.setAttribute('aria-pressed',String(playing))
  sound.title=playing?'Ton ausschalten':'Ton einschalten'
 }
-function waterfall(){
- const buffer=ac.createBuffer(2,ac.sampleRate*8,ac.sampleRate)
- for(let channel=0;channel<2;channel++){
-  const samples=buffer.getChannelData(channel)
-  let low=0
-  for(let i=0;i<samples.length;i++){
-   const noise=Math.random()*2-1
-   low+=.07*(noise-low)
-   samples[i]=low*2.6+noise*.17
+function ambience(){
+ // Independent noise bands for the low roar, spray and intermittent leaves.
+ function band(seconds,low,high,volume,position,rate,depth){
+  const buffer=ac.createBuffer(1,Math.floor(ac.sampleRate*seconds),ac.sampleRate)
+  const samples=buffer.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+  const source=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter()
+  source.buffer=buffer;source.loop=true
+  hp.type='highpass';hp.frequency.value=low;hp.Q.value=.55
+  lp.type='lowpass';lp.frequency.value=high;lp.Q.value=.58
+  const gain=ac.createGain()
+  gain.gain.value=volume
+  source.connect(hp).connect(lp).connect(gain).connect(panAt(position))
+  for(const speed of [rate,rate*1.73]){
+   const drift=ac.createOscillator(),amount=ac.createGain()
+   drift.frequency.value=speed;amount.gain.value=volume*depth/2
+   drift.connect(amount).connect(gain.gain);drift.start()
   }
-  for(let i=0;i<256;i++){
-   samples[i]*=i/256
-   samples[samples.length-1-i]*=i/256
-  }
+  source.start()
  }
- const source=ac.createBufferSource(),high=ac.createBiquadFilter(),soft=ac.createBiquadFilter()
- source.buffer=buffer;source.loop=true
- high.type='highpass';high.frequency.value=95
- soft.type='lowpass';soft.frequency.value=4800
- const bed=ac.createGain()
- bed.gain.value=.043
- source.connect(high).connect(soft).connect(bed).connect(master)
- for(const hz of [.073,.119]){
-  const drift=ac.createOscillator(),depth=ac.createGain()
-  drift.frequency.value=hz;depth.gain.value=.0025
-  drift.connect(depth).connect(bed.gain);drift.start()
- }
- source.start()
+ band(7.7,68,580,.106,0,.041,.09)
+ band(6.3,315,2850,.036,-.32,.093,.15)
+ band(8.9,380,3400,.031,.36,.078,.14)
+ band(5.1,980,5500,.009,-.72,.034,.98)
+ band(6.8,1200,4800,.008,.68,.026,.96)
 }
-
 function setup(){
  ac=new AudioContext()
  master=ac.createGain();const fadeIn=ac.createGain()
@@ -184,7 +246,8 @@ function setup(){
  }
  master.gain.value=.45
  master.connect(fadeIn).connect(ac.destination)
- waterfall()
+ ambience()
+ nextBird=ac.currentTime+range(21,38)
  nextBar=ac.currentTime+.03
  let muted=false
  function updateAudio(){
