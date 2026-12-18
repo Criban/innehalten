@@ -92,7 +92,21 @@ to{stroke-dashoffset:0}
  transition:opacity .94s ease-in-out;
 }
 #welcome.leaving{opacity:0;pointer-events:none}
-#welcome svg{width:clamp(62px,11vh,96px);color:#e8c38b;margin-bottom:clamp(10px,3vh,32px);animation:appear 1.4s both}
+#welcome .sun-arc{transform-origin:54px 39px}
+#welcome .sun-light{transform-origin:54px 32px;opacity:.4}
+@media(prefers-reduced-motion:no-preference){
+ #welcome .sun-arc{animation:sun-breath 6s ease-in-out infinite}
+ #welcome .sun-light{animation:sun-radiance 6s ease-in-out infinite}
+}
+@keyframes sun-breath{
+ 0%,100%{transform:scale(.94,.88);stroke:#d9ad76}
+ 50%{transform:scale(1.05,1.08);stroke:#ffe1a3}
+}
+@keyframes sun-radiance{
+ 0%,100%{opacity:.22;transform:scale(.84)}
+ 50%{opacity:.74;transform:scale(1.12)}
+}
+#welcome svg{overflow:visible;width:clamp(62px,11vh,96px);color:#e8c38b;margin-bottom:clamp(10px,3vh,32px);animation:appear 1.4s both}
 #welcome h1{font:inherit;margin:0;animation:appear 1.8s .18s both}
 #welcome p{font:italic clamp(16px,2.4vh,23px)/1.4 Georgia,serif;color:#d9c7aa;margin:1.6vh 0 0;animation:appear 1.8s .85s both}
 #launch{
