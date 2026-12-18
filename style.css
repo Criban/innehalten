@@ -1,0 +1,80 @@
+
+html{background:black}
+body.ready #scene{animation:arrival 4s ease-in-out 1s both}
+@keyframes arrival{from{opacity:0}
+to{opacity:1}
+}
+body{margin:0;background:black;color:ivory}
+
+img,canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+
+img,canvas{object-position:58% center}
+
+h1{position:fixed;inset:0;margin:0;font:normal clamp(24px,3.8vw,95px)/1.14 Georgia,serif;letter-spacing:-.035em;color:#fff9e9;text-shadow:0 2px 15px #10190eaa;pointer-events:none}
+
+h1:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1c16c9,transparent 54%);opacity:0}
+
+span{position:absolute;left:6%;top:50%;transform:translateY(-50%);opacity:0}
+
+.ready h1:before{animation:shade 28s 7s both}
+
+.ready span{animation:intro 8s 7s both}
+
+.ready span:nth-child(2){animation-delay:17s}
+
+.ready span:nth-child(3){animation-delay:27s}
+
+@keyframes intro{0%,100%{opacity:0}
+31.25%,62.5%{opacity:1}
+}
+
+@keyframes shade{0%,100%{opacity:0}
+8.93%,89.29%{opacity:1}
+}
+
+@media(max-aspect-ratio: 6/5){
+img,canvas{object-position:calc(50% - 29.6vh) center;object-position:calc(50% - 29.6dvh) center}
+
+h1{font-size:clamp(29px,8vw,60px)}
+
+span{top:83%;left:0;width:100%;text-align:center}
+
+h1:before{background:linear-gradient(0deg,#091810df,transparent 55%)}
+
+}
+[hidden]{display:none!important}
+#scene{opacity:0}
+body:not(.ready) #scene{visibility:hidden}
+#launch{position:fixed;inset:0;margin:auto;width:155px;height:63px;font:normal 27px Georgia,serif;letter-spacing:.04em;border:1px solid #fff9e963;border-radius:40px;color:#fff9e9;background:black;cursor:pointer;transition:background .5s,border-color .5s}
+#launch:hover,#launch:focus-visible{background:#fff9e913;border-color:ivory}
+
+
+#sound{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:20px;display:grid;place-items:center;background:#14241e85;border:1px solid #fff6;color:#fff9e9;width:44px;height:44px;border-radius:50%;cursor:pointer}
+
+#sound{opacity:0;pointer-events:none;transition:opacity .45s ease}
+
+#sound.visible,#sound:focus-visible{opacity:1;pointer-events:auto}
+
+#sound:hover,#sound:focus-visible{background:#12221edd}
+
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+
+
+
+#sound.prompt:after{content:"Ton einschalten";position:absolute;right:50px;white-space:nowrap;font:14px system-ui;color:ivory;padding:7px 13px;border-radius:20px;background:#102019aa}
+
+#cycle{position:fixed;left:20px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 2px #151c16aa)}
+
+.ready #cycle{animation:appear 2s ease-out 35s forwards}
+
+#arc{stroke-dasharray:100;stroke-dashoffset:100}
+
+.ready #arc{animation:fiveMinutes 300s linear 35s infinite}
+
+@keyframes appear{to{opacity:1}
+}
+
+@keyframes fiveMinutes{from{stroke-dashoffset:100}
+to{stroke-dashoffset:0}
+}
+

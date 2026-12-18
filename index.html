@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Innehalten – Ein Moment für dich</title>
+<meta name="description" content="Eine ruhige Pause mit Wasserfall, sanfter Musik und Zeit zum Durchatmen.">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js">
+</script>
+</head>
+<body>
+<button id="launch">Start</button>
+<div id="scene">
+<img alt="Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht" src="wasserfall.png">
+<canvas width="1913" height="822">
+</canvas>
+<h1>
+<span>Komm zur Ruhe.</span> <span>Atme tief durch.</span> <span>Dieser Moment<br> gehört dir.</span>
+</h1>
+
+<button hidden id="sound" aria-label="Musik und Wasserrauschen" aria-pressed="false" title="Ton einschalten">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 9h4l5-4v14l-5-4H3Z"/>
+<path class="off" d="m16 10 5 5m0-5-5 5"/>
+<path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
+</svg>
+</button>
+
+
+<svg id="cycle" viewBox="0 0 44 44" fill="none" stroke="#fff9e9" role="img" aria-label="Wiederkehrender Fünf-Minuten-Kreis">
+<circle cx="22" cy="22" r="17" stroke-opacity=".28"/>
+<circle id="arc" cx="22" cy="22" r="17" pathLength="100" stroke-width="1.7" stroke-opacity=".8" transform="rotate(-90 22 22)"/>
+<text id="elapsed" x="22" y="22.5" text-anchor="middle" dominant-baseline="middle" fill="#fff9e9" stroke="none" style="font:500 9px system-ui;font-variant-numeric:tabular-nums;paint-order:stroke;text-shadow:0 1px 3px #000">00:00</text>
+</svg>
+</div>
+</body>
+</html>
