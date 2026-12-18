@@ -6,8 +6,57 @@
 <meta name="theme-color" content="#080a09">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Innehalten – Ein Moment für dich</title>
-<meta name="description" content="Eine ruhige Pause mit Wasserfall, sanfter Musik und Zeit zum Durchatmen.">
+<title>Innehalten – Meditation mit Naturgeräuschen und Musik</title>
+<meta name="description" content="Hör dem Wasserfall und den Vögeln zu. Sanfte Klaviertöne und eine animierte Landschaft begleiten deine Meditation. Kostenlos, ohne Anmeldung und ohne Zeitlimit.">
+<link rel="canonical" href="https://innehalten.jetzt/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Innehalten">
+<meta property="og:url" content="https://innehalten.jetzt/">
+<meta property="og:title" content="Innehalten – Meditation mit Naturgeräuschen und Musik">
+<meta property="og:description" content="Hör dem Wasserfall und den Vögeln zu. Sanfte Klaviertöne und eine animierte Landschaft begleiten deine Meditation. Kostenlos, ohne Anmeldung und ohne Zeitlimit.">
+<meta property="og:image" content="https://innehalten.jetzt/wasserfall.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1913">
+<meta property="og:image:height" content="822">
+<meta property="og:image:alt" content="Eine Frau meditiert am See vor einem Wasserfall im warmen Morgenlicht.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://innehalten.jetzt/wasserfall.png">
+<meta name="twitter:image:alt" content="Eine Frau meditiert am See vor einem Wasserfall im warmen Morgenlicht.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://innehalten.jetzt/#website",
+      "url": "https://innehalten.jetzt/",
+      "name": "Innehalten",
+      "inLanguage": "de"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://innehalten.jetzt/#webpage",
+      "url": "https://innehalten.jetzt/",
+      "name": "Innehalten – Meditation mit Naturgeräuschen und Musik",
+      "description": "Hör dem Wasserfall und den Vögeln zu. Sanfte Klaviertöne und eine animierte Landschaft begleiten deine Meditation. Kostenlos, ohne Anmeldung und ohne Zeitlimit.",
+      "inLanguage": "de",
+      "isPartOf": {
+        "@id": "https://innehalten.jetzt/#website"
+      },
+      "isAccessibleForFree": true,
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://innehalten.jetzt/wasserfall.png",
+        "width": 1913,
+        "height": 822,
+        "caption": "Eine Frau meditiert am See vor einem Wasserfall im warmen Morgenlicht."
+      }
+    }
+  ]
+}
+</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -19,19 +68,20 @@
   <svg aria-hidden="true" viewBox="0 0 108 68" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
     <path d="M24 39a30 30 0 0 1 60 0M4 39h100M20 50h68M40 61h28"/>
   </svg>
-  <div role="heading" aria-level="1">Innehalten</div>
+  <h1>Innehalten</h1>
   <p>Die Welt kann warten.</p>
   <button id="launch">Start</button>
+  <small>Freie Meditation mit Wasserrauschen und sanfter Musik</small>
 </main>
 <div id="scene">
 <div id="landscape">
-<img alt="Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht" src="wasserfall.webp" fetchpriority="high">
-<canvas width="1913" height="822">
+<img width="1913" height="822" alt="Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht" src="wasserfall.webp" fetchpriority="high">
+<canvas aria-hidden="true" width="1913" height="822">
 </canvas>
 </div>
-<h1>
+<p id="intro">
 <span>Komm zur Ruhe.</span> <span>Atme tief durch.</span> <span>Dieser Moment<br> gehört dir.</span>
-</h1>
+</p>
 
 <div id="controls">
 <button hidden id="fullscreen" aria-label="Vollbild" aria-pressed="false" title="Vollbild">

@@ -2,6 +2,8 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const types = {
+  'robots.txt':'text/plain; charset=utf-8', 'sitemap.xml':'application/xml',
+  'wasserfall.png':'image/png',
   'index.html':'text/html; charset=utf-8', 'style.css':'text/css',
   'app.js':'text/javascript', 'sw.js':'text/javascript',
   'manifest.webmanifest':'application/manifest+json', 'favicon.svg':'image/svg+xml',
