@@ -2,7 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a09">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Innehalten – Ein Moment für dich</title>
 <meta name="description" content="Eine ruhige Pause mit Wasserfall, sanfter Musik und Zeit zum Durchatmen.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -21,13 +24,22 @@
   <button id="launch">Start</button>
 </main>
 <div id="scene">
-<img alt="Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht" src="wasserfall.png">
+<div id="landscape">
+<img alt="Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht" src="wasserfall.webp" fetchpriority="high">
 <canvas width="1913" height="822">
 </canvas>
+</div>
 <h1>
 <span>Komm zur Ruhe.</span> <span>Atme tief durch.</span> <span>Dieser Moment<br> gehört dir.</span>
 </h1>
 
+<div id="controls">
+<button hidden id="fullscreen" aria-label="Vollbild" aria-pressed="false" title="Vollbild">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>
+<path class="on" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+</svg>
+</button>
 <button hidden id="sound" aria-label="Musik und Wasserrauschen" aria-pressed="false" title="Ton einschalten">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <path d="M3 9h4l5-4v14l-5-4H3Z"/>
@@ -35,6 +47,7 @@
 <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/>
 </svg>
 </button>
+</div>
 
 
 <svg id="cycle" viewBox="0 0 44 44" fill="none" stroke="#fff9e9" role="img" aria-label="Wiederkehrender Fünf-Minuten-Kreis">

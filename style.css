@@ -6,15 +6,18 @@ to{opacity:1}
 }
 body{margin:0;background:black;color:ivory}
 
-img,canvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
-
-img,canvas{object-position:58% center}
+#landscape{position:fixed;inset:0;overflow:hidden}
+#landscape img,#landscape canvas{position:absolute;inset:0;width:100%;height:100%}
+#landscape img{object-fit:cover;object-position:58% 50%}
+@media(max-aspect-ratio: 1/2){
+ #landscape{max-height:204vw;mask-image:linear-gradient(black 88%,transparent)}
+}
 
 h1{position:fixed;inset:0;margin:0;font:normal clamp(24px,3.8vw,95px)/1.14 Georgia,serif;letter-spacing:-.035em;color:#fff9e9;text-shadow:0 2px 15px #10190eaa;pointer-events:none}
 
 h1:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1c16c9,transparent 54%);opacity:0}
 
-span{position:absolute;left:6%;top:50%;transform:translateY(-50%);opacity:0}
+span{position:absolute;left:max(6%,calc(12px + env(safe-area-inset-left)));top:50%;transform:translateY(-50%);opacity:0}
 
 .ready h1:before{animation:shade 28s 7s both}
 
@@ -33,11 +36,11 @@ span{position:absolute;left:6%;top:50%;transform:translateY(-50%);opacity:0}
 }
 
 @media(max-aspect-ratio: 6/5){
-img,canvas{object-position:calc(50% - 29.6vh) center;object-position:calc(50% - 29.6dvh) center}
+#landscape img{object-position:var(--portrait,72%) 50%}
 
 h1{font-size:clamp(29px,8vw,60px)}
 
-span{top:83%;left:0;width:100%;text-align:center}
+span{top:min(80%,calc(100% - 130px - env(safe-area-inset-bottom)));left:0;width:100%;text-align:center}
 
 h1:before{background:linear-gradient(0deg,#091810df,transparent 55%)}
 
@@ -46,24 +49,21 @@ h1:before{background:linear-gradient(0deg,#091810df,transparent 55%)}
 #scene{opacity:0}
 body:not(.ready) #scene{visibility:hidden}
 
+#controls,#cycle{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom))}
+#controls{
+ right:calc(16px + env(safe-area-inset-right));display:flex;gap:12px;
+ opacity:0;pointer-events:none;transition:opacity .45s ease;
+}
+#controls.visible,#controls:has(:focus-visible){opacity:1;pointer-events:auto}
+#controls button{
+ display:grid;place-items:center;background:#14241e85;border:1px solid #fff6;
+ color:#fff9e9;width:46px;height:46px;border-radius:50%;cursor:pointer;
+}
+#controls button:hover,#controls button:focus-visible{background:#12221edd}
+#controls [aria-pressed=true] .off,#controls [aria-pressed=false] .on{display:none}
+#sound.prompt:after{content:"Ton einschalten";position:absolute;bottom:54px;right:0;white-space:nowrap;font:14px system-ui;color:ivory;padding:7px 13px;border-radius:20px;background:#102019aa}
 
-
-
-#sound{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:20px;display:grid;place-items:center;background:#14241e85;border:1px solid #fff6;color:#fff9e9;width:44px;height:44px;border-radius:50%;cursor:pointer}
-
-#sound{opacity:0;pointer-events:none;transition:opacity .45s ease}
-
-#sound.visible,#sound:focus-visible{opacity:1;pointer-events:auto}
-
-#sound:hover,#sound:focus-visible{background:#12221edd}
-
-#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
-
-
-
-#sound.prompt:after{content:"Ton einschalten";position:absolute;right:50px;white-space:nowrap;font:14px system-ui;color:ivory;padding:7px 13px;border-radius:20px;background:#102019aa}
-
-#cycle{position:fixed;left:20px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 2px #151c16aa)}
+#cycle{left:calc(12px + env(safe-area-inset-left));width:58px;height:58px;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 2px #151c16aa)}
 
 .ready #cycle{animation:appear 2s ease-out 35s forwards}
 
@@ -85,7 +85,7 @@ to{stroke-dashoffset:0}
  font-display:swap;
 }
 #welcome {
- position:fixed;inset:0;display:flex;flex-direction:column;
+ position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
  align-items:center;justify-content:center;
  background:radial-gradient(ellipse 52% 62% at 50% 46%,#241f16 0%,#141510 42%,#080a09 100%);
  color:#fff2da;font:300 clamp(54px,min(13.5vw,16vh),118px)/1.1 Cormorant,Georgia,serif;

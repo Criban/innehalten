@@ -1,0 +1,18 @@
+const http = require('node:http')
+const fs = require('node:fs')
+const path = require('node:path')
+const types = {
+  'index.html':'text/html; charset=utf-8', 'style.css':'text/css',
+  'app.js':'text/javascript', 'sw.js':'text/javascript',
+  'manifest.webmanifest':'application/manifest+json', 'favicon.svg':'image/svg+xml',
+  'icon-180.png':'image/png', 'icon-192.png':'image/png', 'icon-512.png':'image/png',
+  'wasserfall.webp':'image/webp', 'cormorant-garamond-latin-300-normal.woff2':'font/woff2'
+}
+http.createServer((req,res)=>{
+  const file = req.url.split('?')[0].slice(1) || 'index.html'
+  if (!Object.hasOwn(types,file)) { res.writeHead(404); res.end(); return }
+  fs.readFile(path.join(__dirname,file),(err,data)=>{
+    res.writeHead(err ? 404 : 200, {'Content-Type':types[file],'Cache-Control':'no-cache'})
+    res.end(err ? '' : data)
+  })
+}).listen(4180,'127.0.0.1',()=>console.log('http://127.0.0.1:4180/'))

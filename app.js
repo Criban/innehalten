@@ -18,6 +18,7 @@ b.fillStyle=g;b.fillRect(-1,-1,2,2);b.restore()
 let masks=[a.createLinearGradient(0,0,w,0),a.createLinearGradient(0,0,0,h)]
 for(let m of masks)for(let [p,k] of [[0,0],[.22,1],[.68,1],[1,0]])m.addColorStop(p,'rgba(0,0,0,'+k+')')
 return t=>{
+if(x+Math.max(dx,0)+w<leftEdge||x+Math.min(dx,0)>rightEdge)return
 let d=(t*(125+w)+x)%512
 a.clearRect(0,0,w,h);a.globalCompositeOperation='source-over'
 a.drawImage(b.canvas,0,d-512);a.drawImage(b.canvas,0,d)
@@ -36,12 +37,12 @@ if(!photo.naturalWidth)return
 const amount=(1-Math.cos(t*2*Math.PI/6))/2
 const rise=amount*2.9
 chest.clearRect(0,0,300,250)
-for(let i=0;i<250;i++){
+for(let i=0;i<250;i+=2){
 const y=338+i
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 const weight=smooth(i/90)*smooth((250-i)/140)
 const expand=amount*1.7*weight
-chest.drawImage(photo,1050,y+rise*weight,300,1,-expand,i,300+2*expand,1)
+chest.drawImage(photo,1050,y+rise*weight,300,2,-expand,i,300+2*expand,2)
 }
 ctx.save()
 ctx.globalAlpha=1
@@ -71,6 +72,7 @@ const foliage=[
  mask.fillStyle=fade;mask.fillRect(0,0,2,2)
  const amplitude=travel/Math.hypot(x-sx,y-sy)
  return t=>{
+  if(left+w<leftEdge||left>rightEdge)return
   const u=t-delay
   const breeze=Math.max(0,Math.min(1,.49+.48*Math.sin(.28*u)+.25*Math.sin(.47*u+1)))
   const phase=u*2*Math.PI/period
@@ -92,24 +94,55 @@ function draw(t){
 ctx.clearRect(0,0,1913,822)
 ctx.globalAlpha=1;for(const sway of foliage)sway(t);breathe(t);for(let f of falls)f(t)
 for(let [x,y,p,s,w,k] of waves){
+if(x+32<leftEdge||x-32>rightEdge)continue
 let u=t*s+p,v=(1+Math.sin(u))*.5
 ctx.globalAlpha=v*v*(x<500?.64:.32)
 ctx.fillStyle=k<.3?'#1a3b37':x<550||x>1410?'#ffe5a4':'#e5f6ff'
 ctx.beginPath();ctx.ellipse(x+6*Math.cos(u),y+1.3*Math.sin(u),w*(.2+.45*v),.35+k*.68,0,0,7);ctx.fill()
 }}
 
-let last=0
+const landscape=document.getElementById('landscape')
+const portrait=matchMedia('(max-aspect-ratio: 6/5)')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let leftEdge=0,rightEdge=1913,last=0,frameId
+function fitScene(){
+ const {clientWidth:w,clientHeight:h}=landscape
+ if(!w||!h)return
+ const scale=Math.max(w/1913,h/822)
+ const overflow=1913*scale-w
+ const offset=portrait.matches?Math.min(overflow,Math.max(0,1200*scale-w/2)):overflow*.58
+ landscape.style.setProperty('--portrait',-offset+'px')
+ leftEdge=offset/scale
+ rightEdge=(offset+w)/scale
+ const top=(822-h/scale)/2
+ ctx.canvas.width=Math.round(w/scale)
+ ctx.canvas.height=Math.round(h/scale)
+ ctx.setTransform(ctx.canvas.width*scale/w,0,0,ctx.canvas.height*scale/h,0,0)
+ ctx.translate(-leftEdge,-top)
+ if(!document.hidden)draw(performance.now()/1000)
+}
 function frame(now){
- if(now-last>=33){draw(now/1000);last=now}
- requestAnimationFrame(frame)
+ const interval=1000/(portrait.matches?20:25)
+ if(now-last>=interval){
+  last=now-(now-last)%interval
+  draw(now/1000)
+ }
+ frameId=requestAnimationFrame(frame)
+}
+function refreshScene(){
+ cancelAnimationFrame(frameId)
+ if(document.hidden)return
+ fitScene()
+ if(!reducedMotion.matches)frameId=requestAnimationFrame(frame)
 }
 function begin(){
  document.body.classList.add('ready')
- requestAnimationFrame(frame)
+ new ResizeObserver(fitScene).observe(landscape)
+ portrait.addEventListener('change',fitScene)
+ reducedMotion.addEventListener('change',refreshScene)
+ document.addEventListener('visibilitychange',refreshScene)
+ refreshScene()
 }
-
-
-;
 
 const sound=document.getElementById('sound')
 // A shared D-major pentatonic palette keeps long decays consonant across changes.
@@ -289,20 +322,71 @@ function setup(){
  window.addEventListener('pageshow',resumeAudio)
  window.addEventListener('focus',resumeAudio)
 }
-let hideSoundTimer
-function revealSound(event){
- if(sound.hidden||!document.body.classList.contains('ready'))return
- if(event.type==='pointermove'&&event.pointerType==='touch')return
- if(event.type==='pointerdown'&&event.pointerType==='mouse')return
- sound.classList.add('visible')
- clearTimeout(hideSoundTimer)
- hideSoundTimer=setTimeout(()=>sound.classList.remove('visible'),2500)
+const controls=document.getElementById('controls')
+const fullscreen=document.getElementById('fullscreen')
+const root=document.documentElement
+const standalone=matchMedia('(display-mode: standalone)')
+let hideTimer
+function revealControls(event){
+ if(!document.body.classList.contains('ready'))return
+ if(event?.type==='pointermove'&&event.pointerType==='touch')return
+ controls.classList.add('visible')
+ clearTimeout(hideTimer)
+ hideTimer=setTimeout(()=>controls.classList.remove('visible'),2500)
 }
-document.addEventListener('pointermove',revealSound,{passive:true})
-document.addEventListener('pointerdown',revealSound,{passive:true})
+document.addEventListener('pointermove',revealControls,{passive:true})
+document.addEventListener('pointerdown',revealControls,{passive:true})
+
+function syncFullscreen(){
+ const active=!!(document.fullscreenElement||document.webkitFullscreenElement)
+ fullscreen.hidden=!active&&(standalone.matches||!(document.fullscreenEnabled||document.webkitFullscreenEnabled))
+ fullscreen.setAttribute('aria-pressed',String(active))
+ fullscreen.title=active?'Vollbild beenden':'Vollbild'
+}
+fullscreen.onclick=async()=>{
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+   await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+  }else{
+   await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+  }
+ }catch{fullscreen.hidden=true}
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange']){
+ document.addEventListener(event,syncFullscreen)
+}
+syncFullscreen()
+
+let wakeLock,requestPending=false
+async function keepAwake(){
+ if(!navigator.wakeLock||wakeLock||requestPending||document.hidden||!launch.disabled)return
+ requestPending=true
+ try{
+  const lock=await navigator.wakeLock.request('screen')
+  wakeLock=lock
+  lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null},{once:true})
+  if(document.hidden)releaseScreen()
+ }catch{
+  // Energy saving mode and browser settings may prevent a screen lock.
+ }finally{requestPending=false}
+}
+function releaseScreen(){
+ const lock=wakeLock
+ wakeLock=null
+ lock?.release().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>document.hidden?releaseScreen():keepAwake())
+window.addEventListener('pagehide',releaseScreen)
+window.addEventListener('pageshow',keepAwake)
+if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline-Modus nicht verfügbar',error))
+ })
+}
 const launch=document.getElementById('launch')
 launch.onclick=()=>{
  launch.disabled=true
+ keepAwake()
 const startedAt=Date.now()
  function updateElapsed(){
    const seconds=Math.max(0,Math.floor((Date.now()-startedAt)/1000))
