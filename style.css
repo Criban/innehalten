@@ -111,11 +111,6 @@ body:not(.ready) #scene{visibility:hidden}
  box-shadow:0 6px 32px #e8c38b20;
 }
 #launch:hover,#launch:focus-visible{background:#f5d6a5;outline:1px solid #ffdfaa;outline-offset:4px;box-shadow:0 6px 36px #e8c38b38}
-#test-gong{
- margin-top:10px;padding:8px 18px;min-height:44px;border:1px solid transparent;border-radius:24px;
- font:normal 14px system-ui,sans-serif;color:#d9c7aa;background:none;cursor:pointer;
-}
-#test-gong:hover,#test-gong:focus-visible{color:#fff2da;border-color:#e8c38b88;outline:none}
 @media(prefers-reduced-motion:reduce){#welcome>*{animation:none}}
 
 #welcome small{
