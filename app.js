@@ -581,14 +581,28 @@ if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker' in navig
 let session,startedAt,output,ending=false
 const welcome=document.getElementById('welcome')
 let secretKeys=''
+function activateNina(){
+ if(ninaMode)return
+ ninaMode=true
+ choosePlace(requestedPlace)
+}
 document.addEventListener('keydown',event=>{
  if(welcome.hidden||welcome.inert||menu.open||placeDialog.open||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return
  if(event.key.length!==1){secretKeys='';return}
  secretKeys=(secretKeys+event.key.toLowerCase()).slice(-4)
- if(secretKeys==='nina'&&!ninaMode){
+ if(secretKeys==='nina'){
   secretKeys=''
-  ninaMode=true
-  choosePlace(requestedPlace)
+  activateNina()
+ }
+})
+let sunTaps=0,lastSunTap=-Infinity
+welcome.querySelector('svg').addEventListener('click',event=>{
+ if(welcome.hidden||welcome.inert||menu.open||placeDialog.open)return
+ sunTaps=event.timeStamp-lastSunTap<=1000?sunTaps+1:1
+ lastSunTap=event.timeStamp
+ if(sunTaps===5){
+  sunTaps=0
+  activateNina()
  }
 })
 const greeting=document.getElementById('greeting')
