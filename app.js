@@ -337,7 +337,7 @@ function panAt(position){
  return pan
 }
 function partial(out,hz,t,level,attack,hold,release){
- const wave=ac.createOscillator(),env=ac.createGain()
+ const wave=out.context.createOscillator(),env=out.context.createGain()
  wave.frequency.value=hz
  const peak=t+attack,end=peak+hold+release
  env.gain.setValueAtTime(0,t)
@@ -347,6 +347,7 @@ function partial(out,hz,t,level,attack,hold,release){
  env.gain.linearRampToValueAtTime(0,end+.04)
  wave.connect(env).connect(out)
  wave.start(t);wave.stop(end+.05)
+ return wave
 }
 function piano(key,t,position){
  const hz=pitch(key),level=range(.036,.054),out=panAt(position)
@@ -359,10 +360,40 @@ function piano(key,t,position){
 }
 function gong(){
  if(!playing||ac?.state!=='running')return
- const t=ac.currentTime+.03,hz=pitch(62)
+ playGong(master)
+}
+function playGong(out){
+ const t=out.context.currentTime+.03,hz=pitch(62)
  // A soft singing-bowl strike with metallic overtones that fade into the music.
- for(const [ratio,level,decay] of [[1,.14,10],[1.003,.045,8],[2.01,.035,6],[2.76,.024,3],[4.07,.009,1.5]]){
-  partial(master,hz*ratio,t,level,.045,.12,decay)
+ const fundamental=partial(out,hz,t,.14,.045,.12,10)
+ for(const [ratio,level,decay] of [[1.003,.045,8],[2.01,.035,6],[2.76,.024,3],[4.07,.009,1.5]]){
+  partial(out,hz*ratio,t,level,.045,.12,decay)
+ }
+ return fundamental
+}
+const testGong=document.getElementById('test-gong')
+let gongPreview
+function stopGongPreview(){
+ const preview=gongPreview
+ gongPreview=null
+ preview?.close().catch(()=>{})
+}
+testGong.hidden=!window.AudioContext
+testGong.onclick=async()=>{
+ stopGongPreview()
+ let preview
+ try{
+  preview=new AudioContext()
+  gongPreview=preview
+  await preview.resume()
+  if(gongPreview!==preview)return
+  const gain=preview.createGain()
+  gain.gain.value=.45
+  gain.connect(preview.destination)
+  playGong(gain).onended=()=>{if(gongPreview===preview)stopGongPreview()}
+  testGong.textContent='Gong anhören'
+ }catch{
+  if(gongPreview===preview){stopGongPreview();testGong.textContent='Erneut versuchen'}
  }
 }
 function birds(t){
@@ -621,6 +652,7 @@ const messages=[
 ]
 const launch=document.getElementById('launch')
 launch.onclick=()=>{
+ stopGongPreview()
  session=new AbortController()
  launch.disabled=true
  keepAwake()
