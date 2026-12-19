@@ -1,8 +1,8 @@
 const prefix = 'innehalten-offline-'
-const version = prefix + '11'
+const version = prefix + '12'
 const root = self.registration.scope
 const assets = [
-  'index.html', 'ueber.html', 'impressum.html', 'datenschutz.html', 'ueber.css', 'style.css', 'app.js', 'wasserfall.webp',
+  'index.html', 'ueber.html', 'impressum.html', 'datenschutz.html', 'ueber.css', 'style.css', 'app.js', 'wasserfall.webp', 'strand.webp',
   'manifest.webmanifest', 'favicon.svg', 'cormorant-garamond-latin-300-normal.woff2',
   'icon-180.png', 'icon-192.png', 'icon-512.png'
 ].map(file => new URL(file, root).href)

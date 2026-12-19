@@ -10,7 +10,7 @@ const types = {
   'app.js':'text/javascript', 'sw.js':'text/javascript',
   'manifest.webmanifest':'application/manifest+json', 'favicon.svg':'image/svg+xml',
   'icon-180.png':'image/png', 'icon-192.png':'image/png', 'icon-512.png':'image/png',
-  'wasserfall.webp':'image/webp', 'cormorant-garamond-latin-300-normal.woff2':'font/woff2'
+  'strand.webp':'image/webp', 'wasserfall.webp':'image/webp', 'cormorant-garamond-latin-300-normal.woff2':'font/woff2'
 }
 http.createServer((req,res)=>{
   const file = req.url.split('?')[0].slice(1) || 'index.html'

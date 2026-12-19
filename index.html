@@ -80,6 +80,14 @@
   </svg>
   <h1>Innehalten</h1>
   <p id="greeting">Die Welt kann warten.</p>
+  <div id="location-picker">
+    <button id="choose-place" aria-haspopup="dialog">
+      <img src="wasserfall.webp" alt="">
+      <span class="place-text"><strong id="place-name">Am Wasserfall</strong><span>Ort wechseln</span></span>
+      <span class="place-arrow" aria-hidden="true">›</span>
+    </button>
+    <p id="place-error" role="status" hidden>Dieser Ort konnte nicht geladen werden. Bitte versuche es erneut.</p>
+  </div>
   <button id="launch">Start</button>
   <small>Freie Meditation mit Naturgeräuschen und sanfter Musik</small>
   <nav id="about" class="legal-links" aria-label="Rechtliche Informationen"><a href="ueber.html">Über Innehalten</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>
@@ -130,6 +138,14 @@
     <button id="open-share" aria-haspopup="dialog">Teilen</button>
   </div>
 </section>
+<dialog id="place-dialog" aria-labelledby="place-title">
+  <header>
+    <h2 id="place-title">Wähle deinen Ort</h2>
+    <form method="dialog"><button class="place-close" aria-label="Schließen" autofocus>×</button></form>
+  </header>
+  <div id="place-grid"></div>
+  <button id="apply-place">Ort übernehmen</button>
+</dialog>
 <dialog id="share-dialog" aria-labelledby="share-title">
   <form method="dialog"><button aria-label="Schließen" autofocus>×</button></form>
   <div class="card-preview"><img id="share-preview" alt="Vorschau der Meditationskarte">

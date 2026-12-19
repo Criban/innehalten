@@ -30,7 +30,75 @@ let waves=[]
 for(let [l,r,top,bottom] of [[343,993,568,639],[505,770,641,677],[1410,1620,565,650],[1560,1650,650,670],[1610,1650,675,688],[1620,1770,578,640],[330,495,625,668]]){
 for(let i=0;i<(r-l)*(bottom-top)/90;i++)waves.push([l+rand()*(r-l),top+rand()*(bottom-top),rand()*6.28,1+rand()*2,3+rand()*22,rand()])
 }
-const photo=document.querySelector('img')
+const photo=document.querySelector('#landscape img')
+const places=[
+ {id:'waterfall',name:'Am Wasserfall',description:'Wasserrauschen · Vögel',image:'wasserfall.webp',alt:'Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht'},
+ {id:'beach',name:'Am Meer',description:'Sanfte Wellen · Abendwind',image:'strand.webp',alt:'Eine Frau meditiert an einem einsamen Strand im Sonnenuntergang'}
+]
+let activePlace=places[0]
+let pendingPlace=activePlace
+let placeLoad=0
+const placeDialog=document.getElementById('place-dialog')
+const placeButton=document.getElementById('choose-place')
+const placeError=document.getElementById('place-error')
+
+function markPlace(){
+ for(const button of document.getElementById('place-grid').querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.dataset.place===pendingPlace.id))
+ }
+}
+
+for(const place of places){
+ const button=document.createElement('button')
+ button.className='place-option'
+ button.dataset.place=place.id
+ button.type='button'
+ const image=new Image()
+ image.src=place.image
+ image.alt=''
+ const title=document.createElement('strong')
+ title.textContent=place.name
+ const description=document.createElement('span')
+ description.textContent=place.description
+ const check=document.createElement('span')
+ check.className='place-check'
+ check.textContent='✓'
+ check.setAttribute('aria-hidden','true')
+ button.append(image,title,description,check)
+ button.onclick=()=>{pendingPlace=place;markPlace()}
+ document.getElementById('place-grid').append(button)
+}
+
+function choosePlace(place,remember=false){
+ const sequence=++placeLoad
+ const start=document.getElementById('launch')
+ start.disabled=true
+ placeError.hidden=true
+ const candidate=new Image()
+ candidate.src=place.image
+ candidate.decode().then(()=>{
+  if(sequence!==placeLoad)return
+  activePlace=place
+  photo.src=place.image
+  photo.alt=place.alt
+  placeButton.querySelector('img').src=place.image
+  document.getElementById('place-name').textContent=place.name
+  if(remember){try{localStorage.setItem('innehalten.place',place.id)}catch{}}
+  start.disabled=false
+ }).catch(()=>{
+  if(sequence!==placeLoad)return
+  placeError.hidden=false
+  start.disabled=false
+ })
+}
+
+placeButton.onclick=()=>{pendingPlace=activePlace;markPlace();placeDialog.showModal()}
+document.getElementById('apply-place').onclick=()=>{choosePlace(pendingPlace,true);placeDialog.close()}
+try{
+ const remembered=places.find(place=>place.id===localStorage.getItem('innehalten.place'))
+ if(remembered&&remembered!==activePlace)choosePlace(remembered)
+}catch{}
+
 const chest=layer(300,250)
 function breathe(t){
 if(!photo.naturalWidth)return
@@ -51,7 +119,7 @@ ctx.restore()
 }
 
 // Each branch bends about its stem. Feather the margins into the still landscape.
-const foliage=[
+const foliage=makeFoliage([
  // stem, tip, horizontal and vertical mask radii, period, wind delay, tip travel
  [21,500,130,344,104,121,7.8,0,2.5],
  [37,519,252,537,143,65,9.3,.55,2.9],
@@ -63,7 +131,9 @@ const foliage=[
  [1856,186,1881,72,49,72,8.5,2.8,1.9],
  [1907,646,1779,684,94,64,7.3,3.2,2.2],
  [1892,749,1706,793,112,77,8.7,3.6,2.6]
-].map(([sx,sy,x,y,rx,ry,period,delay,travel])=>{
+])
+const beachGrass=makeFoliage([[30,805,75,646,75,120,7.2,.7,2.1],[1902,790,1815,625,94,120,8.7,1.6,2.4],[1902,515,1850,440,64,75,6.8,2.3,1.8]])
+function makeFoliage(branches){return branches.map(([sx,sy,x,y,rx,ry,period,delay,travel])=>{
  const left=x-rx,top=y-ry,w=2*rx,h=2*ry
  const patch=layer(w,h),mask=layer(w,h)
  mask.scale(rx,ry)
@@ -88,10 +158,78 @@ const foliage=[
   patch.globalCompositeOperation='source-over'
   ctx.drawImage(patch.canvas,left,top)
  }
+})}
+
+const ocean=layer(980,275)
+const oceanMask=layer(980,275)
+{
+ const g=oceanMask
+ const vertical=g.createLinearGradient(0,0,0,275)
+ for(const [p,a] of [[0,0],[.12,1],[.74,1],[1,0]])vertical.addColorStop(p,'rgba(0,0,0,'+a+')')
+ g.fillStyle=vertical
+ g.fillRect(0,0,980,275)
+ g.globalCompositeOperation='destination-in'
+ const horizontal=g.createLinearGradient(0,0,980,0)
+ // Fade beside the seated figure.
+ horizontal.addColorStop(0,'black')
+ horizontal.addColorStop(.8,'black')
+ horizontal.addColorStop(1,'transparent')
+ g.fillStyle=horizontal
+ g.fillRect(0,0,980,275)
+}
+// Ripples visible beside the woman even in the mobile portrait crop.
+const shorePatches=[
+ [950,415,130,130],
+ [1317,415,254,126]
+].map(([x,y,w,h])=>{
+ const patch=layer(w,h),mask=layer(w,h)
+ mask.scale(w/2,h/2)
+ const fade=mask.createRadialGradient(1,1,0,1,1,1)
+ fade.addColorStop(0,'black')
+ fade.addColorStop(.45,'black')
+ fade.addColorStop(1,'transparent')
+ mask.fillStyle=fade
+ mask.fillRect(0,0,2,2)
+ return t=>{
+  if(x+w<leftEdge||x>rightEdge)return
+  patch.clearRect(0,0,w,h)
+  patch.globalCompositeOperation='source-over'
+  for(let row=0;row<h;row+=2){
+   const shift=Math.sin(t*.85+row*.055)*2.1
+   patch.drawImage(photo,x,y+row+shift,w,2,0,row,w,2)
+  }
+  patch.globalCompositeOperation='destination-in'
+  patch.drawImage(mask.canvas,0,0)
+  ctx.drawImage(patch.canvas,x,y)
+ }
 })
+const glints=Array.from({length:145},()=>[455+rand()*200,424+rand()*218,rand()*6.28,5+rand()*27,rand()])
+function drawBeach(t){
+ ocean.clearRect(0,0,980,275)
+ ocean.globalCompositeOperation='source-over'
+ for(let y=0;y<275;y+=2){
+  const shift=Math.sin(t*.85+y*.028)*(1+y*.016)
+  ocean.drawImage(photo,0,408+y+shift,980,2,0,y,980,2)
+ }
+ ocean.globalCompositeOperation='destination-in'
+ ocean.drawImage(oceanMask.canvas,0,0)
+ ctx.globalAlpha=1
+ ctx.drawImage(ocean.canvas,0,408)
+ for(const ripple of shorePatches)ripple(t)
+ for(const [x,y,phase,width,strength] of glints){
+  const pulse=Math.pow((1+Math.sin(t*1.6+phase))*.5,3)
+  ctx.globalAlpha=pulse*strength*.26
+  ctx.fillStyle='#ffe9b5'
+  ctx.fillRect(x+Math.sin(t+phase)*4,y,width*pulse,1)
+ }
+ ctx.globalAlpha=1
+ for(const sway of beachGrass)sway(t)
+ breathe(t)
+}
 
 function draw(t){
 ctx.clearRect(0,0,1913,822)
+if(activePlace.id==='beach'){drawBeach(t);return}
 ctx.globalAlpha=1;for(const sway of foliage)sway(t);breathe(t);for(let f of falls)f(t)
 for(let [x,y,p,s,w,k] of waves){
 if(x+32<leftEdge||x-32>rightEdge)continue
@@ -232,7 +370,7 @@ function composeUntil(limit){
   harmony=choose(paths[harmony])
   nextBar+=duration
  }
- while(nextBird<limit){
+ while(activePlace.id==='waterfall'&&nextBird<limit){
   birds(nextBird)
   nextBird+=range(39,93)
  }
@@ -267,6 +405,14 @@ function ambience(){
    drift.connect(amount).connect(gain.gain);drift.start()
   }
   source.start()
+ }
+ if(activePlace.id==='beach'){
+  band(8.7,70,480,.077,0,.13,.98)
+  band(9.6,220,2100,.050,-.16,.13,.99)
+  band(11.9,360,2600,.033,.23,.105,.94)
+  band(6.7,900,4200,.009,-.65,.038,.8)
+  band(8.4,850,3600,.007,.65,.032,.8)
+  return
  }
  band(7.7,68,580,.106,0,.041,.09)
  band(6.3,315,2850,.036,-.32,.093,.15)
@@ -452,7 +598,7 @@ launch.onclick=()=>{
  if(window.AudioContext){
    try{setup()}catch{sound.hidden=true}
  }else sound.hidden=true
- if(photo.complete)begin()
+ if(photo.complete&&photo.naturalWidth)begin()
  else photo.addEventListener('load',begin,{once:true})
 }
 
