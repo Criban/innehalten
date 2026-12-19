@@ -92,7 +92,15 @@ function choosePlace(place,remember=false){
  })
 }
 
-placeButton.onclick=()=>{pendingPlace=activePlace;markPlace();placeDialog.showModal()}
+const menu=document.getElementById('welcome-menu')
+const menuButton=document.getElementById('open-menu')
+menuButton.onclick=()=>menu.showModal()
+menu.addEventListener('click',event=>{
+ if(event.target!==menu)return
+ const bounds=menu.getBoundingClientRect()
+ if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)menu.close()
+})
+placeButton.onclick=()=>{menu.close();pendingPlace=activePlace;markPlace();placeDialog.showModal()}
 document.getElementById('apply-place').onclick=()=>{choosePlace(pendingPlace,true);placeDialog.close()}
 try{
  const remembered=places.find(place=>place.id===localStorage.getItem('innehalten.place'))

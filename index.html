@@ -66,6 +66,9 @@
 </head>
 <body>
 <main id="welcome" aria-label="Innehalten">
+  <button id="open-menu" type="button" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="welcome-menu" title="Menü">
+    <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+  </button>
   <svg aria-hidden="true" viewBox="0 0 108 68" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
     <defs>
       <!-- Static outline for the closing screen and exported cards. -->
@@ -81,17 +84,10 @@
   </svg>
   <h1>Innehalten</h1>
   <p id="greeting">Die Welt kann warten.</p>
-  <div id="location-picker">
-    <button id="choose-place" aria-haspopup="dialog">
-      <img src="wasserfall.webp" alt="">
-      <span class="place-text"><strong id="place-name">Am Wasserfall</strong><span>Ort wechseln</span></span>
-      <span class="place-arrow" aria-hidden="true">›</span>
-    </button>
-    <p id="place-error" role="status" hidden>Dieser Ort konnte nicht geladen werden. Bitte versuche es erneut.</p>
-  </div>
+<p id="place-error" role="status" hidden>Dieser Ort konnte nicht geladen werden. Bitte versuche es erneut.</p>
   <button id="launch">Start</button>
   <small>Freie Meditation mit Naturgeräuschen und sanfter Musik</small>
-  <nav id="about" class="legal-links" aria-label="Informationen und Kontakt"><a href="ueber.html">Über Innehalten</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="mailto:feedback@innehalten.jetzt?subject=Feedback%20zu%20Innehalten">Feedback</a></nav>
+
 </main>
 <div id="scene">
 <div id="landscape">
@@ -140,6 +136,20 @@
   </div>
   <a id="session-feedback" href="mailto:feedback@innehalten.jetzt?subject=Feedback%20zu%20Innehalten">Feedback geben</a>
 </section>
+<dialog id="welcome-menu" aria-labelledby="menu-title">
+  <header>
+    <h2 id="menu-title">Menü</h2>
+    <form method="dialog"><button class="place-close" aria-label="Menü schließen" autofocus>×</button></form>
+  </header>
+  <div id="location-picker">
+    <button id="choose-place" aria-haspopup="dialog">
+      <img src="wasserfall.webp" alt="">
+      <span class="place-text"><strong id="place-name">Am Wasserfall</strong><span>Ort wechseln</span></span>
+      <span class="place-arrow" aria-hidden="true">›</span>
+    </button>
+  </div>
+  <nav id="about" class="legal-links" aria-label="Informationen und Kontakt"><a href="ueber.html">Über Innehalten</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="mailto:feedback@innehalten.jetzt?subject=Feedback%20zu%20Innehalten">Feedback</a></nav>
+</dialog>
 <dialog id="place-dialog" aria-labelledby="place-title">
   <header>
     <h2 id="place-title">Wähle deinen Ort</h2>
