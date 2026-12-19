@@ -32,12 +32,14 @@ for(let i=0;i<(r-l)*(bottom-top)/90;i++)waves.push([l+rand()*(r-l),top+rand()*(b
 }
 const photo=document.querySelector('#landscape img')
 const places=[
- {id:'waterfall',name:'Am Wasserfall',description:'Wasserrauschen · Vögel',image:'wasserfall.webp',alt:'Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht'},
- {id:'beach',name:'Am Meer',description:'Sanfte Wellen · Abendwind',image:'strand.png',preview:'strand.webp',alt:'Eine Frau meditiert an einem einsamen Strand im Sonnenuntergang'}
+ {id:'waterfall',name:'Am Wasserfall',description:'Wasserrauschen · Vögel',image:'wasserfall.webp',surpriseImage:'wasserfall-nina.webp',alt:'Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht'},
+ {id:'beach',name:'Am Meer',description:'Sanfte Wellen · Abendwind',image:'strand.png',preview:'strand.webp',surpriseImage:'strand-nina.webp',alt:'Eine Frau meditiert an einem einsamen Strand im Sonnenuntergang'}
 ]
 let activePlace=places[0]
+let requestedPlace=activePlace
 let pendingPlace=activePlace
 let placeLoad=0
+let ninaMode=false
 const placeDialog=document.getElementById('place-dialog')
 const placeButton=document.getElementById('choose-place')
 const placeError=document.getElementById('place-error')
@@ -71,22 +73,25 @@ for(const place of places){
 
 function choosePlace(place,remember=false){
  const sequence=++placeLoad
+ requestedPlace=place
+ const image=ninaMode?place.surpriseImage:place.image
  const start=document.getElementById('launch')
  start.disabled=true
  placeError.hidden=true
  const candidate=new Image()
- candidate.src=place.image
+ candidate.src=image
  candidate.decode().then(()=>{
   if(sequence!==placeLoad)return
   activePlace=place
-  photo.src=place.image
+  photo.src=image
   photo.alt=place.alt
-  placeButton.querySelector('img').src=place.preview||place.image
+  placeButton.querySelector('img').src=ninaMode?image:place.preview||image
   document.getElementById('place-name').textContent=place.name
   if(remember){try{localStorage.setItem('innehalten.place',place.id)}catch{}}
   start.disabled=false
  }).catch(()=>{
   if(sequence!==placeLoad)return
+  requestedPlace=activePlace
   placeError.hidden=false
   start.disabled=false
  })
@@ -296,6 +301,7 @@ function begin(){
    beachRenderer=null
   }
  }
+ if(activePlace.id==='beach')beachRenderer?.updatePhoto(photo)
  document.body.classList.add('ready')
  const observer=new ResizeObserver(fitScene)
  observer.observe(landscape)
@@ -566,6 +572,17 @@ if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker' in navig
 }
 let session,startedAt,output,ending=false
 const welcome=document.getElementById('welcome')
+let secretKeys=''
+document.addEventListener('keydown',event=>{
+ if(welcome.hidden||welcome.inert||menu.open||placeDialog.open||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return
+ if(event.key.length!==1){secretKeys='';return}
+ secretKeys=(secretKeys+event.key.toLowerCase()).slice(-4)
+ if(secretKeys==='nina'&&!ninaMode){
+  secretKeys=''
+  ninaMode=true
+  choosePlace(requestedPlace)
+ }
+})
 const greeting=document.getElementById('greeting')
 
 function greetingForHour(hour){

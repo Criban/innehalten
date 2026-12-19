@@ -87,8 +87,14 @@ void main(){
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,photo)
- gl.generateMipmap(gl.TEXTURE_2D)
+ let photoSource
+ function updatePhoto(image){
+  if(photoSource===image.src)return
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  photoSource=image.src
+ }
+ updatePhoto(photo)
  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
  const time=gl.getUniformLocation(program,'time')
@@ -100,6 +106,7 @@ void main(){
  canvas.hidden=true
  canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true})
  return {
+  updatePhoto,
   resize(w,h,left,top,scale){
    const ratio=Math.min(devicePixelRatio,limit/Math.max(w,h))
    canvas.width=Math.round(w*ratio)
