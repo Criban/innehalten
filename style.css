@@ -69,13 +69,7 @@ body:not(.ready) #scene{visibility:hidden}
 
 #arc{stroke-dasharray:100;stroke-dashoffset:100}
 
-.ready #arc{animation:fiveMinutes 300s linear 35s infinite}
-
 @keyframes appear{to{opacity:1}
-}
-
-@keyframes fiveMinutes{from{stroke-dashoffset:100}
-to{stroke-dashoffset:0}
 }
 
 @font-face {
@@ -255,6 +249,13 @@ to{stroke-dashoffset:0}
 #about{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px}
 #about a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c2b59f66}
 #about a:hover,#about a:focus-visible{color:#fff2da}
+#about a[href^="mailto:"]{color:#e8c38b}
+#session-feedback{margin-top:12px;padding:8px 12px;color:#d5c9b8;font:14px/20px system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c2b59f66}
+#session-feedback:hover,#session-feedback:focus-visible{color:#fff2da}
+@media(max-width:370px) and (min-height:431px){
+ #welcome{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+ #about{gap:4px 12px;padding-inline:12px}
+}
 
 #location-picker{width:min(310px,88vw);margin-top:clamp(16px,3vh,28px)}
 #choose-place{

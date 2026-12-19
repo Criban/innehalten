@@ -600,6 +600,10 @@ launch.onclick=()=>{
    const digits=document.getElementById('elapsed')
    digits.textContent=time
    digits.style.fontSize=Math.min(9,46/time.length)+'px'
+   const cycleSeconds=300
+   const remainder=seconds%cycleSeconds
+   const progress=seconds>0&&remainder===0?1:remainder/cycleSeconds
+   document.getElementById('arc').style.strokeDashoffset=String(100*(1-progress))
    document.getElementById('cycle').setAttribute('aria-label','Vergangene Zeit in Minuten und Sekunden: '+time)
  }
  updateElapsed()
