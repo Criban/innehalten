@@ -7,6 +7,7 @@ const types = {
   'robots.txt':'text/plain; charset=utf-8', 'sitemap.xml':'application/xml',
   'wasserfall.png':'image/png',
   'index.html':'text/html; charset=utf-8', 'style.css':'text/css',
+  'beach.js':'text/javascript', 'strand.png':'image/png',
   'app.js':'text/javascript', 'sw.js':'text/javascript',
   'manifest.webmanifest':'application/manifest+json', 'favicon.svg':'image/svg+xml',
   'icon-180.png':'image/png', 'icon-192.png':'image/png', 'icon-512.png':'image/png',

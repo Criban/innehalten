@@ -33,7 +33,7 @@ for(let i=0;i<(r-l)*(bottom-top)/90;i++)waves.push([l+rand()*(r-l),top+rand()*(b
 const photo=document.querySelector('#landscape img')
 const places=[
  {id:'waterfall',name:'Am Wasserfall',description:'Wasserrauschen · Vögel',image:'wasserfall.webp',alt:'Eine Frau meditiert vor einem Wasserfall im warmen Morgenlicht'},
- {id:'beach',name:'Am Meer',description:'Sanfte Wellen · Abendwind',image:'strand.webp',alt:'Eine Frau meditiert an einem einsamen Strand im Sonnenuntergang'}
+ {id:'beach',name:'Am Meer',description:'Sanfte Wellen · Abendwind',image:'strand.png',preview:'strand.webp',alt:'Eine Frau meditiert an einem einsamen Strand im Sonnenuntergang'}
 ]
 let activePlace=places[0]
 let pendingPlace=activePlace
@@ -54,7 +54,7 @@ for(const place of places){
  button.dataset.place=place.id
  button.type='button'
  const image=new Image()
- image.src=place.image
+ image.src=place.preview||place.image
  image.alt=''
  const title=document.createElement('strong')
  title.textContent=place.name
@@ -81,7 +81,7 @@ function choosePlace(place,remember=false){
   activePlace=place
   photo.src=place.image
   photo.alt=place.alt
-  placeButton.querySelector('img').src=place.image
+  placeButton.querySelector('img').src=place.preview||place.image
   document.getElementById('place-name').textContent=place.name
   if(remember){try{localStorage.setItem('innehalten.place',place.id)}catch{}}
   start.disabled=false
@@ -204,7 +204,8 @@ const shorePatches=[
  }
 })
 const glints=Array.from({length:145},()=>[455+rand()*200,424+rand()*218,rand()*6.28,5+rand()*27,rand()])
-function drawBeach(t){
+let beachRenderer
+function drawFallbackOcean(t){
  ocean.clearRect(0,0,980,275)
  ocean.globalCompositeOperation='source-over'
  for(let y=0;y<275;y+=2){
@@ -223,8 +224,13 @@ function drawBeach(t){
   ctx.fillRect(x+Math.sin(t+phase)*4,y,width*pulse,1)
  }
  ctx.globalAlpha=1
+}
+function drawBeach(t){
+ if(!beachRenderer?.draw(t)){
+  drawFallbackOcean(t)
+  breathe(t)
+ }
  for(const sway of beachGrass)sway(t)
- breathe(t)
 }
 
 function draw(t){
@@ -257,10 +263,11 @@ function fitScene(){
  ctx.canvas.height=Math.round(h/scale)
  ctx.setTransform(ctx.canvas.width*scale/w,0,0,ctx.canvas.height*scale/h,0,0)
  ctx.translate(-leftEdge,-top)
+ if(activePlace.id==='beach')beachRenderer?.resize(w,h,leftEdge,top,scale)
  if(!document.hidden)draw(performance.now()/1000)
 }
 function frame(now){
- const interval=1000/(portrait.matches?20:25)
+ const interval=1000/(activePlace.id==='beach'&&beachRenderer?60:portrait.matches?20:25)
  if(now-last>=interval){
   last=now-(now-last)%interval
   draw(now/1000)
@@ -274,12 +281,20 @@ function refreshScene(){
  if(!reducedMotion.matches)frameId=requestAnimationFrame(frame)
 }
 function begin(){
+ if(activePlace.id==='beach'&&beachRenderer===undefined){
+  try{beachRenderer=createBeachRenderer(photo)}
+  catch(error){
+   console.warn('Meeresanimation verwendet Canvas 2D.',error)
+   beachRenderer=null
+  }
+ }
  document.body.classList.add('ready')
  const observer=new ResizeObserver(fitScene)
  observer.observe(landscape)
  const signal=session.signal
  signal.addEventListener('abort',()=>{
   observer.disconnect()
+  beachRenderer?.hide()
   cancelAnimationFrame(frameId)
  })
  portrait.addEventListener('change',fitScene,{signal})
