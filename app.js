@@ -397,6 +397,24 @@ if(window.isSecureContext&&location.protocol!=='file:'&&'serviceWorker' in navig
 }
 let session,startedAt,output,ending=false
 const welcome=document.getElementById('welcome')
+const greeting=document.getElementById('greeting')
+
+function greetingForHour(hour){
+ if(hour>=5&&hour<11)return 'Beginne den Tag bei dir.'
+ if(hour>=11&&hour<18)return 'Ein Moment zum Durchatmen.'
+ if(hour>=18&&hour<23)return 'Lass den Tag langsam los.'
+ return 'Die Welt darf leiser werden.'
+}
+
+function updateGreeting(){
+ if(welcome.hidden||welcome.inert)return
+ greeting.textContent=greetingForHour(new Date().getHours())
+}
+
+updateGreeting()
+document.addEventListener('visibilitychange',updateGreeting)
+window.addEventListener('pageshow',updateGreeting)
+setInterval(updateGreeting,60000)
 const scene=document.getElementById('scene')
 const closing=document.getElementById('closing')
 const parting=document.getElementById('parting')
@@ -498,6 +516,7 @@ document.getElementById('restart').onclick=()=>{
  welcome.classList.remove('leaving')
  welcome.hidden=false
  welcome.inert=false
+ updateGreeting()
  launch.focus({preventScroll:true})
 }
 
