@@ -2,7 +2,7 @@
 
 Ein digitaler Rückzugsort für einen Moment der Ruhe.
 
-Mit **Start** beginnen Musik und Naturgeräusche. Die Landschaft erscheint langsam. Nach den drei einleitenden Sätzen zeigt der Kreis unten links die verstrichene Zeit seit dem Start. Der Ring beginnt alle fünf Minuten von vorn.
+Mit **Start** beginnen Musik und Naturgeräusche. Die Landschaft erscheint langsam. Nach den drei einleitenden Sätzen zeigt der Kreis unten links die verstrichene Zeit seit dem Start. Alle fünf Minuten erklingt bei eingeschaltetem Ton ein sanfter Gong und der Ring beginnt von vorn.
 
 Bei Mausbewegung oder Berührung erscheinen Ton und Vollbild unten rechts. Das Vollbildsymbol erscheint nur bei Browserunterstützung. Nach dem Start fordert die Seite bei sichtbarem Tab einen Screen Wake Lock an. Beim Verlassen gibt sie ihn frei. Energiespareinstellungen können das Wachhalten verhindern.
 

@@ -357,6 +357,14 @@ function piano(key,t,position){
  partial(out,hz*1.0016,t+.009,level*.27,.045,.12,7)
  partial(panAt(-position),hz,t+.33,level*.12,.2,.1,8)
 }
+function gong(){
+ if(!playing||ac?.state!=='running')return
+ const t=ac.currentTime+.03,hz=pitch(62)
+ // A soft singing-bowl strike with metallic overtones that fade into the music.
+ for(const [ratio,level,decay] of [[1,.14,10],[1.003,.045,8],[2.01,.035,6],[2.76,.024,3],[4.07,.009,1.5]]){
+  partial(master,hz*ratio,t,level,.045,.12,decay)
+ }
+}
 function birds(t){
  const side=choose([-1,1])*range(.38,.72),out=panAt(side)
  const base=range(1400,2060)
@@ -617,15 +625,21 @@ launch.onclick=()=>{
  launch.disabled=true
  keepAwake()
  startedAt=Date.now()
+ const cycleSeconds=300
+ let completedCycles=0
  function updateElapsed(){
    if(ending)return
    const seconds=Math.max(0,Math.floor((Date.now()-startedAt)/1000))
+   const cycles=Math.floor(seconds/cycleSeconds)
+   if(cycles>completedCycles){
+     completedCycles=cycles
+     gong()
+   }
    const pad=n=>String(n).padStart(2,'0')
    const time=pad(Math.floor(seconds/60))+':'+pad(seconds%60)
    const digits=document.getElementById('elapsed')
    digits.textContent=time
    digits.style.fontSize=Math.min(9,46/time.length)+'px'
-   const cycleSeconds=300
    const remainder=seconds%cycleSeconds
    const progress=seconds>0&&remainder===0?1:remainder/cycleSeconds
    document.getElementById('arc').style.strokeDashoffset=String(100*(1-progress))
