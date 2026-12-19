@@ -42,3 +42,9 @@ footer { text-align: center; padding: 3rem 0 }
   header p { max-width: 32rem; font-size: 1.1rem }
   body { font-size: 1rem }
 }
+
+.legal-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px}
+.legal-page header{background:none;width:min(86%,42rem);margin:auto;padding:2rem 0 0}
+.legal-page h1{margin:2rem 0 1.5rem;font-size:clamp(2.6rem,6vw,4.2rem)}
+.legal-page address{font-style:normal;line-height:1.75}
+.legal-page article{overflow-wrap:anywhere}

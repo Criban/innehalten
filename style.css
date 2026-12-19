@@ -251,3 +251,7 @@ to{stroke-dashoffset:0}
 }
 @keyframes card-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.card-loader::before{display:none}}
+
+#about{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px}
+#about a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c2b59f66}
+#about a:hover,#about a:focus-visible{color:#fff2da}
