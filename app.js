@@ -328,12 +328,12 @@ const keys=[57,59,62,64,66,69,71,74]
 const range=(min,max)=>min+Math.random()*(max-min)
 const choose=items=>items[Math.floor(Math.random()*items.length)]
 const pitch=midi=>440*2**((midi-69)/12)
-let ac,master,nextBar,playing=false,harmony=0,lastKey=62,nextBird=0
+let ac,master,background,nextBar,playing=false,harmony=0,lastKey=62,nextBird=0
 
 function panAt(position){
  const pan=ac.createStereoPanner()
  pan.pan.value=position
- pan.connect(master)
+ pan.connect(background)
  return pan
 }
 function partial(out,hz,t,level,attack,hold,release){
@@ -392,7 +392,7 @@ function composeUntil(limit){
     const pan=panAt(direction*(.08+i*.105))
     partial(pan,hz*(1+direction*.00085),start,level*.62,attack,duration-attack-1,15)
    }
-   partial(master,hz*2,start,level*.08,attack+.3,duration-attack-1,12)
+   partial(background,hz*2,start,level*.08,attack+.3,duration-attack-1,12)
   })
   const count=t<1?2:choose([0,1,1,2,2,3])
   let at=t+range(1.7,3.8)
@@ -462,26 +462,32 @@ function setup(){
  ac=new AudioContext()
  harmony=0
  lastKey=62
- master=ac.createGain();const fadeIn=ac.createGain()
+ master=ac.createGain();background=ac.createGain()
  const startTime=ac.currentTime
- fadeIn.gain.setValueAtTime(0,startTime)
+ background.gain.setValueAtTime(0,startTime)
  for(let i=1;i<=60;i++){
    const progress=i/60
-   fadeIn.gain.linearRampToValueAtTime(progress*progress*(3-2*progress),startTime+i/10)
+   background.gain.linearRampToValueAtTime(progress*progress*(3-2*progress),startTime+i/10)
  }
  master.gain.value=.45
  output=ac.createGain()
- master.connect(fadeIn).connect(output).connect(ac.destination)
+ background.connect(master).connect(output).connect(ac.destination)
  ambience()
  nextBird=ac.currentTime+range(21,38)
  nextBar=ac.currentTime+.03
- let muted=false
+ let muted=false,startGongPlayed=false
  function updateAudio(){
    if(ending||signal.aborted)return
    playing=!muted && ac.state==='running'
    syncSound()
    sound.classList.toggle('prompt',!playing&&!muted)
-   if(playing)schedule()
+   if(playing){
+     if(!startGongPlayed){
+       startGongPlayed=true
+       gong()
+     }
+     schedule()
+   }
  }
  function resumeAudio(){
    if(ending||signal.aborted||muted||document.hidden||ac.state==='closed')return
@@ -714,6 +720,7 @@ document.getElementById('finish').onclick=()=>{
   }
   output=null
   master=null
+  background=null
   playing=false
   sound.onclick=null
   sound.classList.remove('prompt')
