@@ -4,7 +4,7 @@ Ein digitaler Rückzugsort für einen Moment der Ruhe.
 
 Mit **Start** erklingt ein sanfter Gong, während Musik und Naturgeräusche langsam einsetzen. Die Landschaft erscheint langsam. Nach den drei einleitenden Sätzen zeigt der Kreis unten links die verstrichene Zeit seit dem Start. Alle fünf Minuten erklingt bei eingeschaltetem Ton erneut ein Gong und der Ring beginnt von vorn.
 
-Bei Mausbewegung oder Berührung erscheinen Ton und Vollbild unten rechts. Das Vollbildsymbol erscheint nur bei Browserunterstützung. Nach dem Start fordert die Seite bei sichtbarem Tab einen Screen Wake Lock an. Beim Verlassen gibt sie ihn frei. Energiespareinstellungen können das Wachhalten verhindern.
+Bei Mausbewegung oder Berührung erscheinen Ton und Vollbild unten rechts. Während der Meditation werden die Bedienelemente und der Mauszeiger nach 2,5 Sekunden Inaktivität ausgeblendet. Das Vollbildsymbol erscheint nur bei Browserunterstützung. Nach dem Start fordert die Seite bei sichtbarem Tab einen Screen Wake Lock an. Beim Verlassen gibt sie ihn frei. Energiespareinstellungen können das Wachhalten verhindern.
 
 ## Lokal ausprobieren
 

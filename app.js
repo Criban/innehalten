@@ -303,6 +303,7 @@ function begin(){
  }
  if(activePlace.id==='beach')beachRenderer?.updatePhoto(photo)
  document.body.classList.add('ready')
+ scheduleControlsHide()
  const observer=new ResizeObserver(fitScene)
  observer.observe(landscape)
  const signal=session.signal
@@ -528,12 +529,20 @@ const fullscreen=document.getElementById('fullscreen')
 const root=document.documentElement
 const standalone=matchMedia('(display-mode: standalone)')
 let hideTimer
+function scheduleControlsHide(){
+ clearTimeout(hideTimer)
+ hideTimer=setTimeout(()=>{
+  if(finish.classList.contains('holding'))return
+  controls.classList.remove('visible')
+  document.body.classList.add('cursor-hidden')
+ },2500)
+}
 function revealControls(event){
  if(ending||!document.body.classList.contains('ready'))return
  if(event?.type==='pointermove'&&event.pointerType==='touch')return
+ document.body.classList.remove('cursor-hidden')
  controls.classList.add('visible')
- clearTimeout(hideTimer)
- hideTimer=setTimeout(()=>controls.classList.remove('visible'),2500)
+ scheduleControlsHide()
 }
 document.addEventListener('pointermove',revealControls,{passive:true})
 document.addEventListener('pointerdown',revealControls,{passive:true})
@@ -690,7 +699,62 @@ function formatDuration(seconds){
  return parts.join(' · ')
 }
 
-document.getElementById('finish').onclick=()=>{
+const finish=document.getElementById('finish')
+let holdTimer,holdPointer,holdKey
+
+function cancelFinishHold(){
+ if(!holdTimer)return
+ clearTimeout(holdTimer)
+ holdTimer=null
+ holdPointer=null
+ holdKey=null
+ finish.classList.remove('holding')
+ revealControls()
+}
+
+function startFinishHold(){
+ finish.classList.add('holding')
+ revealControls()
+ holdTimer=setTimeout(()=>{
+  cancelFinishHold()
+  finishMeditation()
+ },3000)
+}
+
+finish.addEventListener('pointerdown',event=>{
+ if(event.button!==0||!event.isPrimary||holdTimer||ending||!session)return
+ holdPointer=event.pointerId
+ finish.setPointerCapture(holdPointer)
+ startFinishHold()
+})
+finish.addEventListener('pointermove',event=>{
+ if(event.pointerId!==holdPointer)return
+ const bounds=finish.getBoundingClientRect()
+ if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)cancelFinishHold()
+})
+for(const type of ['pointerup','pointercancel','lostpointercapture']){
+ finish.addEventListener(type,event=>{
+  if(event.pointerId===holdPointer)cancelFinishHold()
+ })
+}
+finish.addEventListener('contextmenu',event=>event.preventDefault())
+finish.addEventListener('keydown',event=>{
+ if(event.key!==' '&&event.key!=='Enter')return
+ event.preventDefault()
+ if(event.repeat||holdTimer||ending||!session)return
+ holdKey=event.key
+ startFinishHold()
+})
+finish.addEventListener('keyup',event=>{
+ if(event.key===holdKey)cancelFinishHold()
+})
+finish.addEventListener('blur',cancelFinishHold)
+window.addEventListener('blur',cancelFinishHold)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)cancelFinishHold()
+})
+
+function finishMeditation(){
  if(ending||!session)return
  ending=true
  const seconds=Math.max(0,Math.floor((Date.now()-startedAt)/1000))
@@ -699,6 +763,7 @@ document.getElementById('finish').onclick=()=>{
  scene.inert=true
  controls.classList.remove('visible')
  clearTimeout(hideTimer)
+ document.body.classList.remove('cursor-hidden')
  releaseScreen()
  if(document.fullscreenElement||document.webkitFullscreenElement){
   Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).catch(()=>{})
