@@ -1,5 +1,5 @@
 const prefix = 'innehalten-offline-'
-const version = prefix + '26'
+const version = prefix + '29'
 const root = self.registration.scope
 const assets = [
   'index.html', 'ueber.html', 'impressum.html', 'datenschutz.html', 'ueber.css', 'style.css', 'app.js', 'wasserfall.webp', 'strand.webp', 'strand.png', 'beach.js',

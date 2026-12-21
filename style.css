@@ -145,14 +145,16 @@ body:not(.ready) #scene{visibility:hidden}
  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
  transform:translateX(-50%);display:block;width:auto;border-radius:30px;
  padding:0 22px;white-space:nowrap;font:16px Georgia,serif;
+ isolation:isolate;overflow:hidden;
  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
 #finish small{display:block;font:10px/1.3 system-ui,sans-serif;opacity:.85;text-transform:none}
-#controls #finish.holding{
- background-image:linear-gradient(#e8c38b50,#e8c38b50);
- background-repeat:no-repeat;animation:hold-progress 3s linear both;
+#finish.holding::before{
+ content:"";position:absolute;inset:0 auto 0 0;z-index:-1;
+ background:#89602e;box-shadow:inset -2px 0 #f6d69e;
+ animation:hold-progress 1s linear both;
 }
-@keyframes hold-progress{from{background-size:0 100%}to{background-size:100% 100%}}
+@keyframes hold-progress{from{width:0}to{width:100%}}
 @media(max-width:480px){
  #finish span{display:none}
  #controls #finish{left:44%;padding:0 14px;text-transform:capitalize}

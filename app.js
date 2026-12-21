@@ -718,7 +718,7 @@ function startFinishHold(){
  holdTimer=setTimeout(()=>{
   cancelFinishHold()
   finishMeditation()
- },3000)
+ },1000)
 }
 
 finish.addEventListener('pointerdown',event=>{
